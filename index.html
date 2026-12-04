@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spirit Box</title>
+<style>
+:root{color-scheme:dark;--bg:#0e1819;--card:#142426;--line:#2b4144;--tx:#e6e0d0;--mu:#97a6a3;--ac:#d9ad54;--rd:#d0624a}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:880px;padding:18px;background:var(--bg);color:var(--tx);font:17px/1.55 Georgia,"Times New Roman",serif}
+h1{font-size:34px;margin:0;letter-spacing:1px;font-weight:normal;color:var(--ac)}
+h2{font-size:22px;margin:0 0 2px;font-weight:normal}
+.sub{color:var(--mu);font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:14px 16px;margin:14px 0}
+.doors{display:flex;flex-wrap:wrap;gap:8px}
+button,input{font:inherit;font-size:15px;color:var(--tx);background:#0f1d1f;border:1px solid var(--line);border-radius:4px;padding:6px 10px}
+button{cursor:pointer}
+button:hover{border-color:var(--ac)}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.door{font-family:ui-monospace,Consolas,monospace;border-color:#7a6430;background:#1c1a12;color:var(--ac)}
+.door.locked{opacity:.35}
+.door.on{background:var(--ac);color:#1a1405}
+.node,.cell{font-family:ui-monospace,Consolas,monospace;font-size:15px;border:1px solid var(--line);border-radius:4px;padding:3px 9px;display:inline-block;margin:2px;background:#0f1d1f}
+.node.top{border-color:var(--ac)}
+.cells{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin:10px 0}
+.cell{text-align:center;padding:6px 0;margin:0;cursor:pointer}
+.hit{border-color:var(--ac);color:var(--ac)}
+.miss{border-color:var(--rd);color:var(--rd)}
+.dim{opacity:.2}
+.row{cursor:pointer;padding:4px 6px;border-bottom:1px solid var(--line);font-family:ui-monospace,Consolas,monospace;font-size:15px}
+.row:hover{background:#1b3033}
+.bad{color:var(--rd);text-decoration:line-through}
+.ok{color:var(--ac)}
+.flag{margin-top:12px;padding:10px 12px;border:1px dashed var(--ac);color:var(--ac);font-family:ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+table{border-collapse:collapse;width:100%;margin:10px 0}
+td,th{border-bottom:1px solid var(--line);padding:6px;text-align:right;font-family:ui-monospace,Consolas,monospace;font-size:15px}
+details{margin-top:12px;color:var(--mu)}
+</style>
+</head>
+<body>
+<header class="card">
+  <p class="sub" style="margin:0"><span id="st">Loading records…</span> <button id="dl" type="button">Download ghosts.csv</button></p>
+</header>
+
+<section class="card">
+  <div class="sub" style="margin-bottom:6px">Spirit box menu: pick a door. Each door opens only with the flag from the room before it.</div>
+  <div class="doors" id="doors"></div>
+  <p style="margin:12px 0 0"><input id="fl" placeholder="nextroom{...}" aria-label="Flag"> <button id="go" type="button">Open door</button> <span id="msg" class="sub"></span></p>
+</section>
+
+<main class="card" id="room"></main>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>"&#"+c.charCodeAt(0)+";");
+
+/* ---------- data: CSV into an array ---------- */
+const FN=["Ada","Ben","Cora","Dino","Elsa","Finn","Gale","Hugo","Iris","Jude","Kira","Leo","Mina","Nico","Opal","Pablo","Quinn","Rosa","Seth","Tala"];
+const LN=["Abel","Bright","Cruz","Dale","Ender","Frost","Gray","Hale","Ibarra","Jarvis","Knox","Lane","Moss","Noble","Orr","Pike","Quill","Reyes","Stone","Wick"];
+const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+function makeCSV(){
+  const r=rng(1313),p=a=>a[Math.floor(r()*a.length)],rows=[];
+  for(let i=0;i<1000;i++){
+    const f=1+Math.floor(r()*4),n=1+Math.floor(r()*16);
+    rows.push([i,p(FN)+" "+p(LN),"M"+f+String(n).padStart(2,"0"),1900+Math.floor(r()*100),1+Math.floor(r()*95)]);
+  }
+  rows[417]=[417,"Hollis Crane","M202",1962,99];
+  rows[418]=[418,"Mollis Reed","M115",1931,40];
+  rows[419]=[419,"Rollis Vale","M308",1977,72];
+  return "id,name,room,year,fear\n"+rows.map(x=>x.join(",")).join("\n");
+}
+let R=[],CSV="";
+async function load(){
+  let t,src="ghosts.csv";
+  try{const x=await fetch("ghosts.csv");if(!x.ok)throw 0;t=await x.text()}
+  catch(e){t=makeCSV();src="generated in the browser"}
+  CSV=t;
+  R=t.trim().split("\n").slice(1).map(l=>{const c=l.split(",");return{id:+c[0],name:c[1],room:c[2],year:+c[3],fear:+c[4]}});
+  $("#st").textContent=R.length.toLocaleString()+" ghost records loaded into an array ("+src+").";
+  doors();show(0);
+}
+$("#dl").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([CSV],{type:"text/csv"}));a.download="ghosts.csv";a.click()};
+
+/* ---------- data structures and algorithms ---------- */
+class N{constructor(v,n=null){this.v=v;this.next=n}}
+class LL{
+  constructor(a=[]){this.head=null;a.slice().reverse().forEach(x=>this.addHead(x))}
+  addHead(v){this.head=new N(v,this.head)}
+  addTail(v){const n=new N(v);if(!this.head){this.head=n;return}let c=this.head;while(c.next)c=c.next;c.next=n}
+  remove(v){
+    if(!this.head)return;
+    if(this.head.v===v){this.head=this.head.next;return}
+    let c=this.head;while(c.next&&c.next.v!==v)c=c.next;
+    if(c.next)c.next=c.next.next;
+  }
+  arr(){const a=[];for(let c=this.head;c;c=c.next)a.push(c.v);return a}
+}
+const mg=(x,y)=>{const o=[];let p=0,q=0;while(p<x.length&&q<y.length)o.push(x[p]<=y[q]?x[p++]:y[q++]);return o.concat(x.slice(p),y.slice(q))};
+const msort=a=>a.length<2?a:mg(msort(a.slice(0,a.length>>1)),msort(a.slice(a.length>>1)));
+function sel(a){for(let i=0;i<a.length-1;i++){let m=i;for(let j=i+1;j<a.length;j++)if(a[j]<a[m])m=j;const t=a[i];a[i]=a[m];a[m]=t}}
+
+/* ---------- the rooms ---------- */
+const FEAR=[64,12,87,31,5,49,76,23];
+const ROUTE=[
+{id:"M101",role:"Programmer",title:"Typing half a name",
+ story:"Maya wakes in the lobby. The spirit box hisses “…ollis”. Several ghosts match. Find the loudest one (fear level 99). That ghost shows you the next room.",
+ big:"records[i] is O(1) because the computer jumps straight to the index. Loading the CSV is O(N), one pass over the lines. The name search lowercases the text and checks every record with includes(), so it is O(N) times the cost of comparing the text.",
+ run(el,win){
+  el.innerHTML=`<p>Array check: <input id="ix" type="number" min="0" max="${R.length-1}" value="0" style="width:90px"> <button id="gi">Get records[i]</button> <span id="io" class="sub"></span></p>
+  <p>Search names: <input id="q" placeholder="part of a name"> <button id="gs">Search</button></p><div id="out"></div>`;
+  $("#gi").onclick=()=>{const r=R[+$("#ix").value];$("#io").textContent=r?`${r.name}, room ${r.room}, fear ${r.fear}`:"No record at that index."};
+  $("#gs").onclick=()=>{
+   const q=$("#q").value.trim().toLowerCase(),m=q?R.filter(r=>r.name.toLowerCase().includes(q)):[];
+   $("#out").innerHTML=`<p class="sub">${m.length} match(es). Click the ghost you think is right.</p>`+m.slice(0,15).map(r=>`<div class="row" data-i="${r.id}">${esc(r.name)}  fear ${r.fear}</div>`).join("");
+   $("#out").querySelectorAll(".row").forEach(d=>d.onclick=()=>{
+    const r=R[+d.dataset.i];
+    if(r.fear===99){$("#out").insertAdjacentHTML("beforeend",`<p class="ok">${esc(r.name)} points to room ${r.room}.</p>`);win("nextroom{"+r.room+"}")}
+    else d.classList.add("bad");
+   });
+  };
+ }},
+{id:"M202",role:"Structures",title:"The chain of friends",
+ story:"Jimmy’s trap holds the friends in a chain, with a Cursed Key stuck in it. Remove the key, then bring Maya to the front.",
+ big:"Adding at the head is O(1): the new node points to the old head. Adding at the tail or removing by name needs a walk from the head, so O(N). Once you hold the node, unlinking it is O(1). A linked list never shifts items, which suits a group that keeps changing.",
+ run(el,win){
+  const L=new LL(["Ana","Ben","Cursed Key","Cleo"]);
+  const draw=()=>{
+   el.innerHTML=`<p>${L.arr().map(v=>`<span class="node">${esc(v)}</span>`).join(" → ")} → NULL</p>
+   <p><input id="nm" placeholder="name"> <button id="ah">Add to head</button> <button id="at">Add to tail</button> <button id="rm">Remove</button></p>`;
+   const v=()=>$("#nm").value.trim();
+   $("#ah").onclick=()=>{if(v()){L.addHead(v());draw()}};
+   $("#at").onclick=()=>{if(v()){L.addTail(v());draw()}};
+   $("#rm").onclick=()=>{if(v()){L.remove(v());draw()}};
+   if(L.arr().join()==="Maya,Ana,Ben,Cleo")win();
+  };draw();
+ }},
+{id:"M210",role:"Structures",title:"Wrong turn, undo",
+ story:"Jimmy is in the Closet! Maya’s moves are saved on a stack. Undo them until she is back on the Stairs.",
+ big:"Push, pop and peek only touch the top, so each is O(1). A stack is Last In, First Out, which is exactly how undo works: the newest move is undone first.",
+ run(el,win){
+  const s=["Hallway","Stairs","Room 3","Vent","Closet"];
+  const draw=()=>{
+   el.innerHTML=`<div>${s.slice().reverse().map((v,k)=>`<div class="node${k?"":" top"}">${esc(v)}${k?"":"  ← top"}</div>`).join("<br>")}</div>
+   <p><input id="mv" placeholder="new move"> <button id="ps">Push</button> <button id="pp">Pop (undo)</button></p>`;
+   $("#ps").onclick=()=>{const v=$("#mv").value.trim();if(v){s.push(v);draw()}};
+   $("#pp").onclick=()=>{s.pop();draw()};
+   if(s.join()==="Hallway,Stairs")win();
+  };draw();
+ }},
+{id:"M215",role:"Structures",title:"The waiting line",
+ story:"A line of ghosts waits at the door. Maya joins the back of the line and must be served last, in arrival order.",
+ big:"Enqueue and dequeue are O(1) in a real queue with head and tail pointers. A queue is First In, First Out, so the line is served in the order it formed. This demo uses JavaScript’s shift(), which moves items and is fine for a few ghosts.",
+ run(el,win){
+  const q=["Ivo","Nora","Pia"],done=[];
+  const draw=()=>{
+   el.innerHTML=`<p>FRONT → ${q.map(v=>`<span class="node">${esc(v)}</span>`).join(" ")||"(empty)"} ← BACK</p>
+   <p>Served: ${done.join(", ")||"nobody yet"}</p>
+   <p><input id="mv" placeholder="join the line"> <button id="en">Enqueue</button> <button id="de">Dequeue</button></p>`;
+   $("#en").onclick=()=>{const v=$("#mv").value.trim();if(v){q.push(v);draw()}};
+   $("#de").onclick=()=>{if(q.length){done.push(q.shift());draw()}};
+   if(done.join()==="Ivo,Nora,Pia,Maya")win();
+  };draw();
+ }},
+{id:"M303",role:"Searcher",title:"Every door, one by one",
+ story:"Dozens of doors, in no order. Check them from the start until you find M408.",
+ big:"Linear Search is O(N) in the worst case: it may check every door. It works on unsorted data, which is why it is the only choice here.",
+ run(el,win){
+  const a=[412,107,309,215,116,401,203,314,108,415,210,302,111,408,206,313],t=408;let i=0,end=false;
+  el.innerHTML=`<p>Find <b>M${t}</b>.</p><div class="cells" id="cl">${a.map(()=>`<span class="cell">?</span>`).join("")}</div><p><button id="nx">Check next door</button> <span id="cn" class="sub"></span></p>`;
+  $("#nx").onclick=()=>{
+   if(end||i>=a.length)return;
+   const c=$("#cl").children[i];c.textContent="M"+a[i];i++;
+   $("#cn").textContent="comparisons: "+i;
+   if(a[i-1]===t){c.classList.add("hit");end=true;win()}else c.classList.add("miss");
+  };
+ }},
+{id:"M309",role:"Searcher",title:"Halve the hallway",
+ story:"The ghost codes are now sorted. Find the code shown below in 7 guesses or fewer by always checking the middle of what is left.",
+ big:"Binary Search is O(log N): each check removes half the data, so 64 items need at most 7 checks. It needs sorted data. If the list were scrambled, “too low” would say nothing about which half holds the target.",
+ run(el,win){
+  const v=Array.from({length:64},(_,k)=>k*13+(k*7)%11),t=v[41];let lo=0,hi=63,g=0,end=false;
+  el.innerHTML=`<p>Find code <b>${t}</b>. Click a cell to check it.</p><div class="cells" id="cl">${v.map((_,k)=>`<span class="cell" data-k="${k}">?</span>`).join("")}</div>
+  <p><button id="md">Check the middle for me</button> <button id="rs">Reset</button> <span id="cn" class="sub"></span></p>`;
+  const cs=[...$("#cl").children];
+  const guess=k=>{
+   if(end||k<lo||k>hi)return;
+   const c=cs[k];c.textContent=v[k];g++;
+   if(v[k]===t){c.classList.add("hit");end=true;$("#cn").textContent=`found in ${g} guesses`;win();return}
+   c.classList.add("miss");
+   if(v[k]<t)lo=k+1;else hi=k-1;
+   cs.forEach((x,j)=>x.classList.toggle("dim",j<lo||j>hi));
+   $("#cn").textContent=`guesses: ${g}/7, items left: ${hi-lo+1}`;
+   if(g>=7){end=true;$("#cn").textContent="Out of guesses. Reset and halve each time."}
+  };
+  cs.forEach((c,k)=>c.onclick=()=>guess(k));
+  $("#md").onclick=()=>guess((lo+hi)>>1);
+  $("#rs").onclick=()=>ROUTE[5].run(el,win);
+ }},
+{id:"M312",role:"Searcher",title:"Slow sort: pick the smallest",
+ story:"The ghosts must line up by fear level before the last doors. Do it the slow way: find the smallest, place it, repeat.",
+ big:"Selection sort is O(N²): it makes about N passes and each pass scans the rest of the list. Doubling N makes it about four times slower.",
+ run(el,win){
+  const a=FEAR.slice();let i=0,c=0;
+  const draw=()=>{
+   const fin=i>=a.length-1;
+   el.innerHTML=`<div class="cells">${a.map((x,k)=>`<span class="cell${k<i||fin?" hit":""}">${x}</span>`).join("")}</div><p><button id="st">Place the smallest</button> <span class="sub">comparisons: ${c}</span></p>`;
+   $("#st").onclick=()=>{
+    if(fin)return;let m=i;
+    for(let j=i+1;j<a.length;j++){c++;if(a[j]<a[m])m=j}
+    [a[i],a[m]]=[a[m],a[i]];i++;draw();
+   };
+   if(fin)win();
+  };draw();
+ }},
+{id:"M401",role:"Tester",title:"Fast sort: split and merge",
+ story:"The faster way: treat every ghost as its own group, then merge neighbouring groups back together in order.",
+ big:"Merge Sort is O(N log N). Splitting down to single items gives about log N levels, and merging each level touches all N items. For 8 ghosts that is only 3 merge levels.",
+ run(el,win){
+  let runs=FEAR.map(x=>[x]),lv=0;
+  const draw=()=>{
+   el.innerHTML=`<p class="sub">Level ${lv}: each box is a group that is already sorted.</p><div>${runs.map(r=>`<span class="node">${r.join(" ")}</span>`).join(" ")}</div><p><button id="mg">Merge neighbours</button></p>`;
+   $("#mg").onclick=()=>{
+    if(runs.length<2)return;const n=[];
+    for(let i=0;i<runs.length;i+=2)n.push(runs[i+1]?mg(runs[i],runs[i+1]):runs[i]);
+    runs=n;lv++;draw();
+   };
+   if(runs.length===1)win();
+  };draw();
+ }},
+{id:"M416",role:"Tester",title:"Which way is faster?",
+ story:"The last ghost asks one question. Run both sorts on 1,000, 10,000 and 100,000 numbers and compare the times.",
+ big:"Compare the times with Big O. When N grows 10 times, an O(N²) sort should take about 100 times longer, while an O(N log N) sort takes a little more than 10 times longer. Timings vary between computers, so report your own results and say whether they matched.",
+ run(el,win){
+  el.innerHTML=`<p>Sorts random numbers with selection sort and merge sort. The 100,000 run can take 10 seconds or more and the page will freeze until it finishes.</p>
+  <button id="sp">Run speed test</button><table id="tb"><tr><th>N</th><th>Selection sort (ms)</th><th>Merge sort (ms)</th></tr></table>`;
+  $("#sp").onclick=async()=>{
+   const b=$("#sp"),res=[];b.disabled=true;b.textContent="Running…";
+   for(const n of [1000,10000,100000]){
+    await new Promise(r=>setTimeout(r,60));
+    const d=Array.from({length:n},()=>Math.random()*1e6|0);
+    let t=performance.now();sel(d.slice());const s=performance.now()-t;
+    t=performance.now();msort(d.slice());const m=performance.now()-t;
+    res.push([s,m]);
+    $("#tb").insertAdjacentHTML("beforeend",`<tr><td>${n.toLocaleString()}</td><td>${s.toFixed(1)}</td><td>${m.toFixed(1)}</td></tr>`);
+   }
+   const g=i=>Math.max(res[2][i],.1)/Math.max(res[1][i],.1);
+   el.insertAdjacentHTML("beforeend",`<p>From 10,000 to 100,000 records, selection sort took ${g(0).toFixed(0)}× longer (Big O predicts about 100×) and merge sort ${g(1).toFixed(0)}× longer (about 11×).</p>`);
+   b.disabled=false;b.textContent="Run again";win();
+  };
+ }}
+];
+
+/* ---------- menu, doors and flags ---------- */
+let open=1,cur=0;
+const flagOf=i=>"nextroom{"+(i<ROUTE.length-1?ROUTE[i+1].id:"EXIT")+"}";
+function doors(){
+  $("#doors").innerHTML=ROUTE.map((r,i)=>`<button type="button" class="door${i<open?"":" locked"}${i===cur?" on":""}" data-i="${i}">${r.id}</button>`).join("");
+  document.querySelectorAll(".door").forEach(b=>b.onclick=()=>{
+    const i=+b.dataset.i;
+    if(i<open)show(i);else $("#msg").textContent="Locked. Solve the current room and enter its flag.";
+  });
+}
+function show(i){
+  cur=i;doors();const r=ROUTE[i];
+  $("#room").innerHTML=`<h2>${r.id}: ${r.title}</h2><div class="sub">Role: ${r.role}</div><p>${r.story}</p><div id="pz"></div><div id="fg"></div><details><summary>Why it works (Big O)</summary><p>${r.big}</p></details>`;
+  r.run($("#pz"),f=>{$("#fg").innerHTML=`<div class="flag">flag: ${esc(f||flagOf(i))}</div>`});
+}
+$("#go").onclick=()=>{
+  const v=$("#fl").value.trim(),m=$("#msg");
+  if(v===flagOf(open-1)){
+    if(open<ROUTE.length){open++;m.textContent="The door opens.";show(open-1)}
+    else m.textContent="You escaped.";
+  }else m.textContent="That flag does not open any door. Check it again.";
+  $("#fl").value="";
+};
+$("#fl").onkeydown=e=>{if(e.key==="Enter")$("#go").click()};
+load();
+</script>
+</body>
+</html>
