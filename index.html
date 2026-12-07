@@ -102,8 +102,8 @@ function sel(a){for(let i=0;i<a.length-1;i++){let m=i;for(let j=i+1;j<a.length;j
 /* ---------- the rooms ---------- */
 const FEAR=[64,12,87,31,5,49,76,23];
 const ROUTE=[
-{id:"M101",role:"Programmer",title:"Typing half a name",
- story:"Maya wakes in the lobby. The spirit box hisses “…ollis”. Several ghosts match. Find the loudest one (fear level 99). That ghost shows you the next room.",
+{id:"M201",role:"Programmer",title:"Typing half a name",
+ story:"The classroom door is locked. On the desk, a spirit box hisses “…ollis”. Several ghosts match. Find the loudest one (fear level 99). That ghost shows you the next room.",
  big:"records[i] is O(1) because the computer jumps straight to the index. Loading the CSV is O(N), one pass over the lines. The name search lowercases the text and checks every record with includes(), so it is O(N) times the cost of comparing the text.",
  run(el,win){
   el.innerHTML=`<p>Array check: <input id="ix" type="number" min="0" max="${R.length-1}" value="0" style="width:90px"> <button id="gi">Get records[i]</button> <span id="io" class="sub"></span></p>
@@ -114,147 +114,175 @@ const ROUTE=[
    $("#out").innerHTML=`<p class="sub">${m.length} match(es). Click the ghost you think is right.</p>`+m.slice(0,15).map(r=>`<div class="row" data-i="${r.id}">${esc(r.name)}  fear ${r.fear}</div>`).join("");
    $("#out").querySelectorAll(".row").forEach(d=>d.onclick=()=>{
     const r=R[+d.dataset.i];
-    if(r.fear===99){$("#out").insertAdjacentHTML("beforeend",`<p class="ok">${esc(r.name)} points to room ${r.room}.</p>`);win("nextroom{"+r.room+"}")}
+    if(r.fear===99){$("#out").insertAdjacentHTML("beforeend",`<p class="ok">${esc(r.name)} points to room ${r.room}.</p>`);win()}
     else d.classList.add("bad");
    });
   };
  }},
-{id:"M202",role:"Structures",title:"The chain of friends",
- story:"Jimmy’s trap holds the friends in a chain, with a Cursed Key stuck in it. Remove the key, then bring Maya to the front.",
- big:"Adding at the head is O(1): the new node points to the old head. Adding at the tail or removing by name needs a walk from the head, so O(N). Once you hold the node, unlinking it is O(1). A linked list never shifts items, which suits a group that keeps changing.",
+{id:"M202",role:"Structures",title:"Spell the door code",
+ story:"Jimmy’s trap is a chain of letters that should spell KEY. A fake letter is stuck in it and one real letter is missing. Fix the chain.",
+ big:"Removing by name and inserting after a node both walk from the head to find the spot, so they are O(N). Once you are standing at the node, changing the pointers is O(1). No item has to shift, which is why a linked list suits a chain that keeps changing.",
  run(el,win){
-  const L=new LL(["Ana","Ben","Cursed Key","Cleo"]);
+  const L=new LL(["K","X","Y"]);
   const draw=()=>{
    el.innerHTML=`<p>${L.arr().map(v=>`<span class="node">${esc(v)}</span>`).join(" → ")} → NULL</p>
-   <p><input id="nm" placeholder="name"> <button id="ah">Add to head</button> <button id="at">Add to tail</button> <button id="rm">Remove</button></p>`;
+   <p><input id="nm" placeholder="letter" size="7"> <input id="af" placeholder="after letter" size="11"> <button id="ia">Insert after</button> <button id="rm">Remove</button></p>`;
    const v=()=>$("#nm").value.trim();
-   $("#ah").onclick=()=>{if(v()){L.addHead(v());draw()}};
-   $("#at").onclick=()=>{if(v()){L.addTail(v());draw()}};
+   $("#ia").onclick=()=>{let c=L.head;while(c&&c.v!==$("#af").value.trim())c=c.next;if(c&&v()){c.next=new N(v(),c.next);draw()}};
    $("#rm").onclick=()=>{if(v()){L.remove(v());draw()}};
-   if(L.arr().join()==="Maya,Ana,Ben,Cleo")win();
+   if(L.arr().join("")==="KEY")win();
   };draw();
  }},
-{id:"M210",role:"Structures",title:"Wrong turn, undo",
- story:"Jimmy is in the Closet! Maya’s moves are saved on a stack. Undo them until she is back on the Stairs.",
- big:"Push, pop and peek only touch the top, so each is O(1). A stack is Last In, First Out, which is exactly how undo works: the newest move is undone first.",
+{id:"M210",role:"Structures",title:"Balanced spells",
+ story:"Jimmy sealed three doors with bracket spells. A spell only works if every bracket closes in the right order. Step through each spell with a stack, then say if it is balanced.",
+ big:"Push an opening bracket, and pop when a closing one arrives: the popped bracket must match. Each push and pop is O(1), and the whole spell is read once, so checking it is O(N). A stack fits because the most recent opening bracket must close first (Last In, First Out).",
  run(el,win){
-  const s=["Hallway","Stairs","Room 3","Vent","Closet"];
+  const sp=["([]{})","{[(])}","((()"],O="([{",P={")":"(","]":"[","}":"{"};
+  const bal=s=>{const t=[];for(const c of s){if(O.includes(c))t.push(c);else if(t.pop()!==P[c])return false}return t.length===0};
+  let k=0,i=0,st=[],msg="";
   const draw=()=>{
-   el.innerHTML=`<div>${s.slice().reverse().map((v,k)=>`<div class="node${k?"":" top"}">${esc(v)}${k?"":"  ← top"}</div>`).join("<br>")}</div>
-   <p><input id="mv" placeholder="new move"> <button id="ps">Push</button> <button id="pp">Pop (undo)</button></p>`;
-   $("#ps").onclick=()=>{const v=$("#mv").value.trim();if(v){s.push(v);draw()}};
-   $("#pp").onclick=()=>{s.pop();draw()};
-   if(s.join()==="Hallway,Stairs")win();
-  };draw();
- }},
-{id:"M215",role:"Structures",title:"The waiting line",
- story:"A line of ghosts waits at the door. Maya joins the back of the line and must be served last, in arrival order.",
- big:"Enqueue and dequeue are O(1) in a real queue with head and tail pointers. A queue is First In, First Out, so the line is served in the order it formed. This demo uses JavaScript’s shift(), which moves items and is fine for a few ghosts.",
- run(el,win){
-  const q=["Ivo","Nora","Pia"],done=[];
-  const draw=()=>{
-   el.innerHTML=`<p>FRONT → ${q.map(v=>`<span class="node">${esc(v)}</span>`).join(" ")||"(empty)"} ← BACK</p>
-   <p>Served: ${done.join(", ")||"nobody yet"}</p>
-   <p><input id="mv" placeholder="join the line"> <button id="en">Enqueue</button> <button id="de">Dequeue</button></p>`;
-   $("#en").onclick=()=>{const v=$("#mv").value.trim();if(v){q.push(v);draw()}};
-   $("#de").onclick=()=>{if(q.length){done.push(q.shift());draw()}};
-   if(done.join()==="Ivo,Nora,Pia,Maya")win();
-  };draw();
- }},
-{id:"M303",role:"Searcher",title:"Every door, one by one",
- story:"Dozens of doors, in no order. Check them from the start until you find M408.",
- big:"Linear Search is O(N) in the worst case: it may check every door. It works on unsorted data, which is why it is the only choice here.",
- run(el,win){
-  const a=[412,107,309,215,116,401,203,314,108,415,210,302,111,408,206,313],t=408;let i=0,end=false;
-  el.innerHTML=`<p>Find <b>M${t}</b>.</p><div class="cells" id="cl">${a.map(()=>`<span class="cell">?</span>`).join("")}</div><p><button id="nx">Check next door</button> <span id="cn" class="sub"></span></p>`;
-  $("#nx").onclick=()=>{
-   if(end||i>=a.length)return;
-   const c=$("#cl").children[i];c.textContent="M"+a[i];i++;
-   $("#cn").textContent="comparisons: "+i;
-   if(a[i-1]===t){c.classList.add("hit");end=true;win()}else c.classList.add("miss");
-  };
- }},
-{id:"M309",role:"Searcher",title:"Halve the hallway",
- story:"The ghost codes are now sorted. Find the code shown below in 7 guesses or fewer by always checking the middle of what is left.",
- big:"Binary Search is O(log N): each check removes half the data, so 64 items need at most 7 checks. It needs sorted data. If the list were scrambled, “too low” would say nothing about which half holds the target.",
- run(el,win){
-  const v=Array.from({length:64},(_,k)=>k*13+(k*7)%11),t=v[41];let lo=0,hi=63,g=0,end=false;
-  el.innerHTML=`<p>Find code <b>${t}</b>. Click a cell to check it.</p><div class="cells" id="cl">${v.map((_,k)=>`<span class="cell" data-k="${k}">?</span>`).join("")}</div>
-  <p><button id="md">Check the middle for me</button> <button id="rs">Reset</button> <span id="cn" class="sub"></span></p>`;
-  const cs=[...$("#cl").children];
-  const guess=k=>{
-   if(end||k<lo||k>hi)return;
-   const c=cs[k];c.textContent=v[k];g++;
-   if(v[k]===t){c.classList.add("hit");end=true;$("#cn").textContent=`found in ${g} guesses`;win();return}
-   c.classList.add("miss");
-   if(v[k]<t)lo=k+1;else hi=k-1;
-   cs.forEach((x,j)=>x.classList.toggle("dim",j<lo||j>hi));
-   $("#cn").textContent=`guesses: ${g}/7, items left: ${hi-lo+1}`;
-   if(g>=7){end=true;$("#cn").textContent="Out of guesses. Reset and halve each time."}
-  };
-  cs.forEach((c,k)=>c.onclick=()=>guess(k));
-  $("#md").onclick=()=>guess((lo+hi)>>1);
-  $("#rs").onclick=()=>ROUTE[5].run(el,win);
- }},
-{id:"M312",role:"Searcher",title:"Slow sort: pick the smallest",
- story:"The ghosts must line up by fear level before the last doors. Do it the slow way: find the smallest, place it, repeat.",
- big:"Selection sort is O(N²): it makes about N passes and each pass scans the rest of the list. Doubling N makes it about four times slower.",
- run(el,win){
-  const a=FEAR.slice();let i=0,c=0;
-  const draw=()=>{
-   const fin=i>=a.length-1;
-   el.innerHTML=`<div class="cells">${a.map((x,k)=>`<span class="cell${k<i||fin?" hit":""}">${x}</span>`).join("")}</div><p><button id="st">Place the smallest</button> <span class="sub">comparisons: ${c}</span></p>`;
-   $("#st").onclick=()=>{
-    if(fin)return;let m=i;
-    for(let j=i+1;j<a.length;j++){c++;if(a[j]<a[m])m=j}
-    [a[i],a[m]]=[a[m],a[i]];i++;draw();
+   const s=sp[k];
+   el.innerHTML=`<p>Spell ${k+1} of ${sp.length}: <b class="node">${s.split("").map((c,j)=>j<i?`<span class="ok">${c}</span>`:c).join("")}</b></p>
+   <p>Stack (top on the right): ${st.map(c=>`<span class="node">${c}</span>`).join("")||"empty"}</p>
+   <p><button id="sp">Step</button> <button id="b1">Balanced</button> <button id="b0">Broken</button> <span class="sub">${msg}</span></p>`;
+   $("#sp").onclick=()=>{if(i>=s.length)return;const c=s[i++];if(O.includes(c))st.push(c);else msg=st.pop()===P[c]?"":"Mismatch, or nothing to match.";draw()};
+   const guess=g=>{
+    if(g===bal(s)){k++;i=0;st=[];msg="";if(k>=sp.length){el.innerHTML=`<p class="ok">All three spells checked.</p>`;win();return}}
+    else msg="Not quite. Step through it and watch the stack.";
+    draw();
    };
-   if(fin)win();
+   $("#b1").onclick=()=>guess(true);$("#b0").onclick=()=>guess(false);
   };draw();
  }},
-{id:"M401",role:"Tester",title:"Fast sort: split and merge",
- story:"The faster way: treat every ghost as its own group, then merge neighbouring groups back together in order.",
- big:"Merge Sort is O(N log N). Splitting down to single items gives about log N levels, and merging each level touches all N items. For 8 ghosts that is only 3 merge levels.",
+{id:"M215",role:"Structures",title:"Pass the lantern",
+ story:"The ghosts stand in a line. The lantern starts at the front and every 3rd ghost it reaches must leave. Pass the lantern along until only one ghost is left.",
+ big:"Pass is a dequeue followed by an enqueue at the back, and Out is a dequeue. Each is O(1) in a real queue with head and tail pointers. A queue keeps the ghosts in a circle without moving anyone: the line is always served from the front, First In, First Out. This demo uses JavaScript’s shift(), which moves items and is fine for a few ghosts.",
  run(el,win){
-  let runs=FEAR.map(x=>[x]),lv=0;
+  const q=["Ana","Bo","Cy","Dee","Eli"];let c=1,msg="";
   const draw=()=>{
-   el.innerHTML=`<p class="sub">Level ${lv}: each box is a group that is already sorted.</p><div>${runs.map(r=>`<span class="node">${r.join(" ")}</span>`).join(" ")}</div><p><button id="mg">Merge neighbours</button></p>`;
-   $("#mg").onclick=()=>{
-    if(runs.length<2)return;const n=[];
-    for(let i=0;i<runs.length;i+=2)n.push(runs[i+1]?mg(runs[i],runs[i+1]):runs[i]);
-    runs=n;lv++;draw();
-   };
-   if(runs.length===1)win();
+   if(q.length===1){el.innerHTML=`<p class="ok">${esc(q[0])} is the last ghost standing.</p>`;win();return}
+   el.innerHTML=`<p>FRONT → ${q.map(v=>`<span class="node">${esc(v)}</span>`).join(" ")} ← BACK</p>
+   <p>The front ghost is number <b>${c}</b> of 3. <button id="ps">Pass (dequeue, then enqueue at the back)</button> <button id="ot">Out (dequeue)</button></p><p class="sub">${msg}</p>`;
+   $("#ps").onclick=()=>{if(c===3)msg="The 3rd ghost must go out, not pass.";else{q.push(q.shift());c++;msg=""}draw()};
+   $("#ot").onclick=()=>{if(c!==3)msg="Only the 3rd ghost goes out. Pass the lantern.";else{q.shift();c=1;msg=""}draw()};
   };draw();
  }},
-{id:"M416",role:"Tester",title:"Which way is faster?",
- story:"The last ghost asks one question. Run both sorts on 1,000, 10,000 and 100,000 numbers and compare the times.",
- big:"Compare the times with Big O. When N grows 10 times, an O(N²) sort should take about 100 times longer, while an O(N log N) sort takes a little more than 10 times longer. Timings vary between computers, so report your own results and say whether they matched.",
+{id:"M303",role:"Searcher",title:"The loudest ghost",
+ story:"Twelve ghosts stand in no order. Check them one by one from the start and find the highest fear level.",
+ big:"To be sure of the maximum, Linear Search has to look at every item, so it is O(N) even in the best case here. It works on unsorted data, which is why it is the only choice for this line.",
  run(el,win){
-  el.innerHTML=`<p>Sorts random numbers with selection sort and merge sort. The 100,000 run can take 10 seconds or more and the page will freeze until it finishes.</p>
-  <button id="sp">Run speed test</button><table id="tb"><tr><th>N</th><th>Selection sort (ms)</th><th>Merge sort (ms)</th></tr></table>`;
-  $("#sp").onclick=async()=>{
-   const b=$("#sp"),res=[];b.disabled=true;b.textContent="Running…";
-   for(const n of [1000,10000,100000]){
-    await new Promise(r=>setTimeout(r,60));
-    const d=Array.from({length:n},()=>Math.random()*1e6|0);
-    let t=performance.now();sel(d.slice());const s=performance.now()-t;
-    t=performance.now();msort(d.slice());const m=performance.now()-t;
-    res.push([s,m]);
-    $("#tb").insertAdjacentHTML("beforeend",`<tr><td>${n.toLocaleString()}</td><td>${s.toFixed(1)}</td><td>${m.toFixed(1)}</td></tr>`);
-   }
-   const g=i=>Math.max(res[2][i],.1)/Math.max(res[1][i],.1);
-   el.insertAdjacentHTML("beforeend",`<p>From 10,000 to 100,000 records, selection sort took ${g(0).toFixed(0)}× longer (Big O predicts about 100×) and merge sort ${g(1).toFixed(0)}× longer (about 11×).</p>`);
-   b.disabled=false;b.textContent="Run again";win();
+  const a=[34,71,18,56,89,42,67,95,23,61,77,49];let i=0,best=0;
+  el.innerHTML=`<p>Check the ghosts from the start.</p><div class="cells" id="cl">${a.map(()=>`<span class="cell">?</span>`).join("")}</div>
+  <p><button id="nx">Check next ghost</button> <span id="cn" class="sub"></span></p>
+  <p><input id="an" type="number" placeholder="loudest fear" style="width:150px"> <button id="ck">Submit</button> <span id="ms" class="sub"></span></p>`;
+  $("#nx").onclick=()=>{if(i>=a.length)return;$("#cl").children[i].textContent=a[i];best=Math.max(best,a[i]);i++;$("#cn").textContent=`comparisons: ${i}, loudest so far: ${best}`};
+  $("#ck").onclick=()=>{
+   if(+$("#an").value!==Math.max(...a))$("#ms").textContent="Not the loudest. Keep checking.";
+   else if(i<a.length)$("#ms").textContent="Right value, but you have not checked every ghost. Until then a louder one could be hiding.";
+   else win();
   };
+ }},
+{id:"M309",role:"Searcher",title:"Higher or lower",
+ story:"Jimmy hid behind one door numbered 1 to 100. Guess a door and the voice answers higher or lower. Find him in 7 guesses or fewer.",
+ big:"Binary Search is O(log N): every guess removes half of the doors that are left, so 100 doors need at most 7 guesses. It works because the doors are in order, so “higher” or “lower” tells you which half to throw away.",
+ run(el,win){
+  const t=1+Math.floor(Math.random()*100);let g=0,lo=1,hi=100,end=false;
+  el.innerHTML=`<p><input id="gn" type="number" min="1" max="100" style="width:90px"> <button id="gb">Guess</button> <button id="gm">Guess the middle for me</button> <button id="gr">New game</button></p><p id="go" class="sub">Doors left: 100. Guesses: 0/7.</p>`;
+  const say=s=>$("#go").textContent=s;
+  const guess=n=>{
+   if(end||!(n>=lo&&n<=hi))return say(`Pick a door between ${lo} and ${hi}.`);
+   g++;
+   if(n===t){end=true;say(`Found him behind door ${t} in ${g} guesses.`);win();return}
+   if(n<t)lo=n+1;else hi=n-1;
+   say(`${n<t?"Higher":"Lower"}. Doors left: ${hi-lo+1}. Guesses: ${g}/7.`);
+   if(g>=7){end=true;say("Out of guesses. Start a new game and always guess the middle.")}
+  };
+  $("#gb").onclick=()=>guess(+$("#gn").value);
+  $("#gm").onclick=()=>guess(Math.floor((lo+hi)/2));
+  $("#gr").onclick=()=>ROUTE[5].run(el,win);
+ }},
+{id:"M312",role:"Searcher",title:"Swap the neighbours",
+ story:"The ghosts must line up by fear level, smallest first. You may only swap two neighbours at a time, and you have 10 swaps. Click a ghost to swap it with the one on its right.",
+ big:"This is how Bubble Sort works: compare and swap neighbours, pass after pass. With N items it needs up to about N²/2 swaps, so it is O(N²). The fewest swaps possible here is 8, the number of pairs that are out of order.",
+ run(el,win){
+  const a0=[4,2,6,1,5,3],cap=10;let a=a0.slice(),s=0;
+  const draw=()=>{
+   const done=a.every((x,k)=>!k||a[k-1]<=x);
+   el.innerHTML=`<div class="cells" style="grid-template-columns:repeat(6,1fr)">${a.map((x,k)=>`<span class="cell" data-k="${k}">${x}</span>`).join("")}</div>
+   <p class="sub">swaps used: ${s}/${cap}${s>=cap&&!done?" (out of swaps, reset)":""} <button id="rs">Reset</button></p>`;
+   el.querySelectorAll(".cell").forEach(c=>c.onclick=()=>{const k=+c.dataset.k;if(done||k>=a.length-1||s>=cap)return;[a[k],a[k+1]]=[a[k+1],a[k]];s++;draw()});
+   $("#rs").onclick=()=>{a=a0.slice();s=0;draw()};
+   if(done)win();
+  };draw();
+ }},
+{id:"M401",role:"Tester",title:"Merge two groups",
+ story:"Two groups of ghosts are already sorted. Merge them into one sorted line by always taking the smaller front ghost.",
+ big:"This is the merge step of Merge Sort. Each ghost is taken once, so merging N ghosts costs O(N). Merge Sort splits the line in half about log N times and merges at every level, which gives O(N log N).",
+ run(el,win){
+  const L=[3,9,14],Rg=[5,6,20],out=[];let msg="";
+  const draw=()=>{
+   const row=A=>A.map(v=>`<span class="node">${v}</span>`).join(" ")||"(empty)";
+   el.innerHTML=`<p>Left: ${row(L)} <button id="tl">Take left front</button></p><p>Right: ${row(Rg)} <button id="tr">Take right front</button></p><p>Merged: <b>${out.join(" ")||"nothing yet"}</b></p><p class="sub">${msg}</p>`;
+   const take=(A,B)=>{if(!A.length)return;if(B.length&&B[0]<A[0])msg="The other front ghost is smaller. Take that one.";else{out.push(A.shift());msg=""}draw()};
+   $("#tl").onclick=()=>take(L,Rg);$("#tr").onclick=()=>take(Rg,L);
+   if(out.length===6)win();
+  };draw();
+ }},
+{id:"M416",role:"Tester",title:"Predict, then prove it",
+ story:"The last ghost asks you to predict before you test. Then run both sorts on 1,000, 10,000 and 100,000 numbers and compare the times.",
+ big:"When N grows 10 times, an O(N²) sort should take about 100 times longer, while an O(N log N) sort takes a little more than 10 times longer. Timings vary between computers, so report your own results and say whether they matched.",
+ run(el,win){
+  el.innerHTML=`<p>Selection sort is O(N²). If N grows from 10,000 to 100,000 (10 times more), about how many times slower should it get?</p>
+  <p><button class="pr" data-v="10">About 10×</button> <button class="pr" data-v="100">About 100×</button> <button class="pr" data-v="1000">About 1,000×</button> <span id="pm" class="sub"></span></p><div id="tst"></div>`;
+  const start=()=>{
+   const e=$("#tst");
+   e.innerHTML=`<p>Now sort random numbers with both sorts. The 100,000 run can take 10 seconds or more and the page will freeze until it finishes.</p>
+   <button id="sp">Run speed test</button><table id="tb"><tr><th>N</th><th>Selection sort (ms)</th><th>Merge sort (ms)</th></tr></table>`;
+   $("#sp").onclick=async()=>{
+    const b=$("#sp"),res=[];b.disabled=true;b.textContent="Running…";
+    for(const n of [1000,10000,100000]){
+     await new Promise(r=>setTimeout(r,60));
+     const d=Array.from({length:n},()=>Math.random()*1e6|0);
+     let t=performance.now();sel(d.slice());const s=performance.now()-t;
+     t=performance.now();msort(d.slice());const m=performance.now()-t;
+     res.push([s,m]);
+     $("#tb").insertAdjacentHTML("beforeend",`<tr><td>${n.toLocaleString()}</td><td>${s.toFixed(1)}</td><td>${m.toFixed(1)}</td></tr>`);
+    }
+    const g=i=>Math.max(res[2][i],.1)/Math.max(res[1][i],.1);
+    e.insertAdjacentHTML("beforeend",`<p>From 10,000 to 100,000 records, selection sort took ${g(0).toFixed(0)}× longer (Big O predicts about 100×) and merge sort ${g(1).toFixed(0)}× longer (about 11×).</p>`);
+    b.disabled=false;b.textContent="Run again";win();
+   };
+  };
+  document.querySelectorAll(".pr").forEach(b=>b.onclick=()=>{
+   if(b.dataset.v==="100"){$("#pm").textContent="Correct: 10 times the data makes N² about 100 times bigger. Now prove it.";start()}
+   else $("#pm").textContent="Not quite. Square the 10× growth.";
+  });
+ }},
+{id:"M405",role:"Structures",title:"The backward code",
+ story:"Marl’s cell code was written backward. Push the letters onto a stack in order, then pop them to read the real code.",
+ big:"Push and pop are O(1), and reversing N letters means N pushes and N pops, so O(N). A stack reverses anything because the last item pushed is the first one popped (Last In, First Out).",
+ run(el,win){
+  const w="LRAM",tgt="MARL",st=[];let n=0,out="",msg="";
+  const draw=()=>{
+   el.innerHTML=`<p>Written code: <b class="node">${w}</b></p>
+   <p>Stack (top on the right): ${st.map(c=>`<span class="node">${c}</span>`).join("")||"empty"}</p>
+   <p>Popped: <b>${out||"nothing yet"}</b></p>
+   <p><button id="ps">Push next letter</button> <button id="pp">Pop</button> <button id="rs">Reset</button> <span class="sub">${msg}</span></p>`;
+   $("#ps").onclick=()=>{if(n<w.length){st.push(w[n++]);msg=""}draw()};
+   $("#pp").onclick=()=>{if(st.length){out+=st.pop();msg=tgt.startsWith(out)?"":"That is not the code. Reset and push every letter before you pop."}draw()};
+   $("#rs").onclick=()=>{st.length=0;n=0;out="";msg="";draw()};
+   if(out===tgt)win();
+  };draw();
  }}
 ];
 
 /* ---------- menu, doors and flags ---------- */
 let open=1,cur=0;
-const flagOf=i=>"nextroom{"+(i<ROUTE.length-1?ROUTE[i+1].id:"EXIT")+"}";
+const AL="abcdefghjkmnpqrstuvwxyz23456789";
+const TOK=ROUTE.map(()=>[0,1,2].map(()=>Array.from({length:4},()=>AL[Math.floor(Math.random()*AL.length)]).join("")).join("_"));
+const flagOf=i=>"nextroom{"+TOK[i]+"}";
 function doors(){
-  $("#doors").innerHTML=ROUTE.map((r,i)=>`<button type="button" class="door${i<open?"":" locked"}${i===cur?" on":""}" data-i="${i}">${r.id}</button>`).join("");
+  $("#doors").innerHTML=ROUTE.map((r,i)=>`<button type="button" class="door${i<open?"":" locked"}${i===cur?" on":""}" data-i="${i}" aria-label="Door ${i+1}">${i+1}</button>`).join("");
   document.querySelectorAll(".door").forEach(b=>b.onclick=()=>{
     const i=+b.dataset.i;
     if(i<open)show(i);else $("#msg").textContent="Locked. Solve the current room and enter its flag.";
