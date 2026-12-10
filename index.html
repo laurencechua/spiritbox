@@ -77,7 +77,7 @@ async function load(){
   CSV=t;
   R=t.trim().split("\n").slice(1).map(l=>{const c=l.split(",");return{id:+c[0],name:c[1],room:c[2],year:+c[3],fear:+c[4]}});
   $("#st").textContent=R.length.toLocaleString()+" ghost records loaded into an array ("+src+").";
-  doors();show(0);
+  doors();show(loadCur());
 }
 $("#dl").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([CSV],{type:"text/csv"}));a.download="ghosts.csv";a.click()};
 
@@ -281,6 +281,9 @@ const KEY="spiritbox.open";
 // storage can be blocked by browser settings, so the game must still run without it
 const loadOpen=()=>{try{const n=+localStorage.getItem(KEY);return Number.isInteger(n)&&n>=1&&n<=ROUTE.length?n:1}catch(e){return 1}};
 const saveOpen=()=>{try{localStorage.setItem(KEY,open)}catch(e){}};
+const CUR="spiritbox.cur";
+const loadCur=()=>{try{const n=+localStorage.getItem(CUR);return Number.isInteger(n)&&n>=0&&n<open?n:0}catch(e){return 0}};
+const saveCur=()=>{try{localStorage.setItem(CUR,cur)}catch(e){}};
 let open=loadOpen(),cur=0;
 const AL="abcdefghjkmnpqrstuvwxyz23456789";
 const TOK=ROUTE.map(()=>[0,1,2].map(()=>Array.from({length:4},()=>AL[Math.floor(Math.random()*AL.length)]).join("")).join("_"));
@@ -293,7 +296,7 @@ function doors(){
   });
 }
 function show(i){
-  cur=i;doors();const r=ROUTE[i];
+  cur=i;saveCur();doors();const r=ROUTE[i];
   $("#room").innerHTML=`<h2>${r.id}: ${r.title}</h2><div class="sub">Role: ${r.role}</div><p>${r.story}</p><div id="pz"></div><div id="fg"></div><details><summary>Why it works (Big O)</summary><p>${r.big}</p></details>`;
   r.run($("#pz"),f=>{$("#fg").innerHTML=`<div class="flag">flag: ${esc(f||flagOf(i))}</div>`});
 }
