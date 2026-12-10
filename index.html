@@ -46,6 +46,7 @@ details{margin-top:12px;color:var(--mu)}
   <div class="sub" style="margin-bottom:6px">Spirit box menu: pick a door. Each door opens only with the flag from the room before it.</div>
   <div class="doors" id="doors"></div>
   <p style="margin:12px 0 0"><input id="fl" placeholder="nextroom{...}" aria-label="Flag"> <button id="go" type="button">Open door</button> <span id="msg" class="sub"></span></p>
+  <p style="margin:12px 0 0"><button id="rr" type="button">Reset room</button> <button id="ra" type="button">Reset all progress</button></p>
 </section>
 
 <main class="card" id="room"></main>
@@ -309,6 +310,12 @@ $("#go").onclick=()=>{
   $("#fl").value="";
 };
 $("#fl").onkeydown=e=>{if(e.key==="Enter")$("#go").click()};
+$("#rr").onclick=()=>{if(R.length){$("#msg").textContent="";show(cur)}};
+$("#ra").onclick=()=>{
+  if(!confirm("Reset all progress? Every door except the first will lock again."))return;
+  try{localStorage.removeItem(KEY);localStorage.removeItem(CUR)}catch(e){}
+  location.reload();
+};
 load();
 </script>
 </body>
