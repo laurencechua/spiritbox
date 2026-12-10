@@ -20,6 +20,8 @@ button:hover{border-color:var(--ac)}
 .door{font-family:ui-monospace,Consolas,monospace;border-color:#7a6430;background:#1c1a12;color:var(--ac)}
 .door.locked{opacity:.35}
 .door.on{background:var(--ac);color:#1a1405}
+.door.done{background:#17331f;border-color:#5cb874;color:#8fe0a4}
+.door.done.on{background:#5cb874;color:#07180c}
 .node,.cell{font-family:ui-monospace,Consolas,monospace;font-size:15px;border:1px solid var(--line);border-radius:4px;padding:3px 9px;display:inline-block;margin:2px;background:#0f1d1f}
 .node.top{border-color:var(--ac)}
 .cells{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin:10px 0}
@@ -300,12 +302,15 @@ const saveOpen=()=>{try{localStorage.setItem(KEY,open)}catch(e){}};
 const CUR="spiritbox.cur";
 const loadCur=()=>{try{const n=+localStorage.getItem(CUR);return Number.isInteger(n)&&n>=0&&n<open?n:0}catch(e){return 0}};
 const saveCur=()=>{try{localStorage.setItem(CUR,cur)}catch(e){}};
-let open=loadOpen(),cur=0;
+const END="spiritbox.escaped";
+const loadEnd=()=>{try{return localStorage.getItem(END)==="1"}catch(e){return false}};
+const saveEnd=()=>{try{localStorage.setItem(END,"1")}catch(e){}};
+let open=loadOpen(),cur=0,escaped=loadEnd();
 const AL="abcdefghjkmnpqrstuvwxyz23456789";
 const TOK=ROUTE.map(()=>[0,1,2].map(()=>Array.from({length:4},()=>AL[Math.floor(Math.random()*AL.length)]).join("")).join("_"));
 const flagOf=i=>"nextroom{"+TOK[i]+"}";
 function doors(){
-  $("#doors").innerHTML=ROUTE.map((r,i)=>`<button type="button" class="door${i<open?"":" locked"}${i===cur?" on":""}" data-i="${i}" aria-label="Door ${i+1}">${i+1}</button>`).join("");
+  $("#doors").innerHTML=ROUTE.map((r,i)=>`<button type="button" class="door${i<open?"":" locked"}${i===cur?" on":""}${i<open-1||escaped?" done":""}" data-i="${i}" aria-label="Door ${i+1}">${i+1}</button>`).join("");
   document.querySelectorAll(".door").forEach(b=>b.onclick=()=>{
     const i=+b.dataset.i;
     if(i<open)show(i);else $("#msg").textContent="Locked. Solve the current room and enter its flag.";
@@ -320,7 +325,7 @@ $("#go").onclick=()=>{
   const v=$("#fl").value.trim(),m=$("#msg");
   if(v===flagOf(open-1)){
     if(open<ROUTE.length){open++;saveOpen();m.textContent="The door opens.";show(open-1);popup("Door unlocked!!",`Congratulations! Door ${open} is now open.`)}
-    else{m.textContent="You escaped.";popup("Congratulations!!","You opened every door and escaped.")}
+    else{escaped=true;saveEnd();doors();m.textContent="You escaped.";popup("Congratulations!!","You opened every door and escaped.")}
   }else m.textContent="That flag does not open any door. Check it again.";
   $("#fl").value="";
 };
@@ -328,7 +333,7 @@ $("#fl").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();$("#go").click()}}
 $("#rr").onclick=()=>{if(R.length){$("#msg").textContent="";show(cur)}};
 $("#ra").onclick=()=>{
   if(!confirm("Reset all progress? Every door except the first will lock again."))return;
-  try{localStorage.removeItem(KEY);localStorage.removeItem(CUR)}catch(e){}
+  try{localStorage.removeItem(KEY);localStorage.removeItem(CUR);localStorage.removeItem(END)}catch(e){}
   location.reload();
 };
 load();
