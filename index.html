@@ -62,9 +62,9 @@ function makeCSV(){
   const r=rng(1313),p=a=>a[Math.floor(r()*a.length)],rows=[];
   for(let i=0;i<1000;i++){
     const f=1+Math.floor(r()*4),n=1+Math.floor(r()*16);
-    rows.push([i,p(FN)+" "+p(LN),"M"+f+String(n).padStart(2,"0"),1900+Math.floor(r()*100),1+Math.floor(r()*95)]);
+    rows.push([i,p(FN)+" "+p(LN),"M"+f+String(f===2&&n<3?3:n).padStart(2,"0"),1900+Math.floor(r()*100),1+Math.floor(r()*95)]);
   }
-  rows[417]=[417,"Hollis Crane","M202",1962,99];
+  rows[417]=[417,"Hollis Crane","M215",1962,99];
   rows[418]=[418,"Mollis Reed","M115",1931,40];
   rows[419]=[419,"Rollis Vale","M308",1977,72];
   return "id,name,room,year,fear\n"+rows.map(x=>x.join(",")).join("\n");
@@ -102,7 +102,7 @@ function sel(a){for(let i=0;i<a.length-1;i++){let m=i;for(let j=i+1;j<a.length;j
 /* ---------- the rooms ---------- */
 const FEAR=[64,12,87,31,5,49,76,23];
 const ROUTE=[
-{id:"M201",role:"Programmer",title:"Typing half a name",
+{id:"M210",role:"Programmer",title:"Typing half a name",
  story:"The classroom door is locked. On the desk, a spirit box hisses “…ollis”. Several ghosts match. Find the loudest one (fear level 99). That ghost shows you the next room.",
  big:"records[i] is O(1) because the computer jumps straight to the index. Loading the CSV is O(N), one pass over the lines. The name search lowercases the text and checks every record with includes(), so it is O(N) times the cost of comparing the text.",
  run(el,win){
@@ -119,7 +119,7 @@ const ROUTE=[
    });
   };
  }},
-{id:"M202",role:"Structures",title:"Spell the door code",
+{id:"M215",role:"Structures",title:"Spell the door code",
  story:"Jimmy’s trap is a chain of letters that should spell KEY. A fake letter is stuck in it and one real letter is missing. Fix the chain.",
  big:"Removing by name and inserting after a node both walk from the head to find the spot, so they are O(N). Once you are standing at the node, changing the pointers is O(1). No item has to shift, which is why a linked list suits a chain that keeps changing.",
  run(el,win){
@@ -133,7 +133,7 @@ const ROUTE=[
    if(L.arr().join("")==="KEY")win();
   };draw();
  }},
-{id:"M210",role:"Structures",title:"Balanced spells",
+{id:"M303",role:"Structures",title:"Balanced spells",
  story:"Jimmy sealed three doors with bracket spells. A spell only works if every bracket closes in the right order. Step through each spell with a stack, then say if it is balanced.",
  big:"Push an opening bracket, and pop when a closing one arrives: the popped bracket must match. Each push and pop is O(1), and the whole spell is read once, so checking it is O(N). A stack fits because the most recent opening bracket must close first (Last In, First Out).",
  run(el,win){
@@ -154,7 +154,7 @@ const ROUTE=[
    $("#b1").onclick=()=>guess(true);$("#b0").onclick=()=>guess(false);
   };draw();
  }},
-{id:"M215",role:"Structures",title:"Pass the lantern",
+{id:"M309",role:"Structures",title:"Pass the lantern",
  story:"The ghosts stand in a line. The lantern starts at the front and every 3rd ghost it reaches must leave. Pass the lantern along until only one ghost is left.",
  big:"Pass is a dequeue followed by an enqueue at the back, and Out is a dequeue. Each is O(1) in a real queue with head and tail pointers. A queue keeps the ghosts in a circle without moving anyone: the line is always served from the front, First In, First Out. This demo uses JavaScript’s shift(), which moves items and is fine for a few ghosts.",
  run(el,win){
@@ -167,7 +167,7 @@ const ROUTE=[
    $("#ot").onclick=()=>{if(c!==3)msg="Only the 3rd ghost goes out. Pass the lantern.";else{q.shift();c=1;msg=""}draw()};
   };draw();
  }},
-{id:"M303",role:"Searcher",title:"The loudest ghost",
+{id:"M312",role:"Searcher",title:"The loudest ghost",
  story:"Twelve ghosts stand in no order. Check them one by one from the start and find the highest fear level.",
  big:"To be sure of the maximum, Linear Search has to look at every item, so it is O(N) even in the best case here. It works on unsorted data, which is why it is the only choice for this line.",
  run(el,win){
@@ -182,7 +182,7 @@ const ROUTE=[
    else win();
   };
  }},
-{id:"M309",role:"Searcher",title:"Higher or lower",
+{id:"M401",role:"Searcher",title:"Higher or lower",
  story:"Jimmy hid behind one door numbered 1 to 100. Guess a door and the voice answers higher or lower. Find him in 7 guesses or fewer.",
  big:"Binary Search is O(log N): every guess removes half of the doors that are left, so 100 doors need at most 7 guesses. It works because the doors are in order, so “higher” or “lower” tells you which half to throw away.",
  run(el,win){
@@ -201,7 +201,7 @@ const ROUTE=[
   $("#gm").onclick=()=>guess(Math.floor((lo+hi)/2));
   $("#gr").onclick=()=>ROUTE[5].run(el,win);
  }},
-{id:"M312",role:"Searcher",title:"Swap the neighbours",
+{id:"M416",role:"Searcher",title:"Swap the neighbours",
  story:"The ghosts must line up by fear level, smallest first. You may only swap two neighbours at a time, and you have 10 swaps. Click a ghost to swap it with the one on its right.",
  big:"This is how Bubble Sort works: compare and swap neighbours, pass after pass. With N items it needs up to about N²/2 swaps, so it is O(N²). The fewest swaps possible here is 8, the number of pairs that are out of order.",
  run(el,win){
@@ -215,7 +215,7 @@ const ROUTE=[
    if(done)win();
   };draw();
  }},
-{id:"M401",role:"Tester",title:"Merge two groups",
+{id:"M405",role:"Tester",title:"Merge two groups",
  story:"Two groups of ghosts are already sorted. Merge them into one sorted line by always taking the smaller front ghost.",
  big:"This is the merge step of Merge Sort. Each ghost is taken once, so merging N ghosts costs O(N). Merge Sort splits the line in half about log N times and merges at every level, which gives O(N log N).",
  run(el,win){
@@ -258,7 +258,7 @@ const ROUTE=[
    else $("#pm").textContent="Not quite. Square the 10× growth.";
   });
  }},
-{id:"M405",role:"Structures",title:"The backward code",
+{id:"M418",role:"Structures",title:"The backward code",
  story:"Marl’s cell code was written backward. Push the letters onto a stack in order, then pop them to read the real code.",
  big:"Push and pop are O(1), and reversing N letters means N pushes and N pops, so O(N). A stack reverses anything because the last item pushed is the first one popped (Last In, First Out).",
  run(el,win){
