@@ -39,24 +39,137 @@ td,th{border-bottom:1px solid var(--line);padding:6px;text-align:right;font-fami
 details{margin-top:12px;color:var(--mu)}
 dialog{width:min(760px,94vw);min-height:min(460px,80vh);text-align:center;padding:48px 32px;font-size:26px;background:var(--card);color:var(--tx);border:2px solid var(--ac);border-radius:10px;box-shadow:0 0 40px #d9ad5466}
 dialog::backdrop{background:#000b}
-dialog[open]{display:flex;flex-direction:column;justify-content:center}
+dialog[open]{display:flex;flex-direction:column;justify-content:safe center}
 dialog h2{font-size:clamp(40px,10vw,72px);line-height:1.15;color:var(--ac);margin:0 0 12px}
 dialog button{font-size:24px;padding:12px 36px}
 dialog[open]{animation:pop .3s ease-out}
 @keyframes pop{from{transform:scale(.7);opacity:0}}
 @media (prefers-reduced-motion:reduce){dialog[open]{animation:none}}
+
+/* ---------- At Dead of Night theme ---------- */
+:root{--bg:#050a14;--card:#0c1526;--line:#243656;--tx:#dfe6f2;--mu:#8d9cb8;--ac:#e3b35a;--rd:#e0645c;--gh:#9fd8e8}
+body{background:radial-gradient(circle at 85% -5%,#2a406b 0,#101c34 22%,transparent 50%),linear-gradient(#081020,#03060c) fixed;min-height:100vh}
+header.title{text-align:center;padding:18px 0 4px}
+header.title h1{font-size:clamp(40px,9vw,68px);text-transform:uppercase;letter-spacing:6px;text-shadow:0 0 18px #e3b35a88;animation:flicker 6s infinite}
+header.title p{margin:0;color:var(--gh);font-style:italic;letter-spacing:3px}
+@keyframes flicker{0%,91%,94%,97%,100%{opacity:1}92%,96%{opacity:.35}}
+.card{background:#0c1526e6;box-shadow:0 8px 30px #0008}
+button,input{background:#0a1222}
+.floor{display:flex;align-items:flex-end;flex-wrap:wrap;gap:10px;padding:10px 0 0;border-bottom:3px solid var(--line)}
+.floor span{width:66px;align-self:center;color:var(--mu);font-size:14px}
+.doors{display:block}
+.door{position:relative;width:76px;height:96px;border-radius:38px 38px 0 0;border-width:3px;border-bottom:0;background:linear-gradient(90deg,#2a1d10,#3b2a17,#2a1d10)}
+.door::after{content:"";position:absolute;right:9px;top:56px;width:7px;height:7px;border-radius:50%;background:currentColor}
+.door.on{background:var(--ac);box-shadow:0 0 24px #e3b35aaa}
+.door.done{background:#17331f}
+.door.done.on{background:#5cb874;box-shadow:0 0 24px #5cb874aa}
+.plate{display:inline-block;border:2px solid var(--ac);border-radius:3px;padding:0 10px;color:var(--ac);font-family:ui-monospace,Consolas,monospace}
+.say{margin:10px 0;padding:8px 14px;border-left:3px solid var(--gh);background:#10203280;color:var(--gh);font-style:italic}
+.say.jim{border-color:var(--rd);color:var(--rd)}
+@media (prefers-reduced-motion:reduce){header.title h1{animation:none}}
+/* ---------- one screen, no page scrolling (laptop and wider) ---------- */
+@media (min-width:820px){
+ body{max-width:1400px;height:100vh;height:100dvh;overflow:hidden;padding:8px 16px;display:grid;grid-template-columns:390px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;column-gap:14px;font-size:16px;line-height:1.45}
+ header.title{grid-column:1/-1;display:flex;justify-content:center;align-items:baseline;gap:18px;padding:0}
+ header.title h1{font-size:34px}
+ header.card{grid-column:1;grid-row:3;margin:8px 0 0;padding:6px 12px}
+ section.card{grid-column:1;grid-row:2;margin:6px 0 0;padding:10px 14px;overflow:auto}
+ main.card{grid-column:2;grid-row:2/4;margin:6px 0 0;overflow:auto}
+ .floor{padding-top:6px;gap:8px}
+ .floor span{width:50px}
+ .door{width:62px;height:clamp(52px,10vh,88px);padding:4px}
+ .door::after{top:auto;bottom:12px;right:7px}
+ details{margin-top:8px}
+ .say{margin:8px 0}
+ main p{margin:10px 0}
+}
+/* ---------- bigger title and haunted school backdrop ---------- */
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%201440%20900%27%20preserveAspectRatio%3D%27xMidYMin%20slice%27%3E%3Ccircle%20cx%3D%27663%27%20cy%3D%2777%27%20r%3D%272%27%20fill%3D%27%23dfe6f2%27%20opacity%3D%270.8%27/%3E%3Ccircle%20cx%3D%2798%27%20cy%3D%2737%27%20r%3D%270.8%27%20fill%3D%27%23dfe6f2%27%20opacity%3D%270.5%27/%3E%3Ccircle%20cx%3D%271193%27%20cy%3D%2729%27%20r%3D%271%27%20fill%3D%27%23dfe6f2%27%20opacity%3D%270.3%27/%3E%3Ccircle%20cx%3D%27176%27%20cy%3D%27222%27%20r%3D%272%27%20fill%3D%27%23dfe6f2%27%20opacity%3D%270.3%27/%3E%3Ccircle%20cx%3D%27492%27%20cy%3D%2746%27%20r%3D%272%27%20fill%3D%27%23dfe6f2%27%20opacity%3D%270.3%27/%3E%3Ccircle%20cx%3D%271158%27%20cy%3D%2763%27%20r%3D%271%27%20fill%3D%27%23dfe6f2%27%20opacity%3D%270.8%27/%3E%3Ccircle%20cx%3D%271284%27%20cy%3D%27298%27%20r%3D%270.8%27%20fill%3D%27%23dfe6f2%27%20opacity%3D%270.8%27/%3E%3Ccircle%20cx%3D%271199%27%20cy%3D%27203%27%20r%3D%270.8%27%20fill%3D%27%23dfe6f2%27%20opacity%3D%270.3%27/%3E%3Ccircle%20cx%3D%2795%27%20cy%3D%27285%27%20r%3D%271%27%20fill%3D%27%23dfe6f2%27%20opacity%3D%270.5%27/%3E%3Ccircle%20cx%3D%27858%27%20cy%3D%2773%27%20r%3D%270.8%27%20fill%3D%27%23dfe6f2%27%20opacity%3D%270.8%27/%3E%3Ccircle%20cx%3D%27631%27%20cy%3D%27286%27%20r%3D%271%27%20fill%3D%27%23dfe6f2%27%20opacity%3D%270.3%27/%3E%3Ccircle%20cx%3D%271191%27%20cy%3D%27292%27%20r%3D%271%27%20fill%3D%27%23dfe6f2%27%20opacity%3D%270.5%27/%3E%3Ccircle%20cx%3D%27199%27%20cy%3D%27280%27%20r%3D%270.8%27%20fill%3D%27%23dfe6f2%27%20opacity%3D%270.8%27/%3E%3Ccircle%20cx%3D%27122%27%20cy%3D%27105%27%20r%3D%272%27%20fill%3D%27%23dfe6f2%27%20opacity%3D%270.8%27/%3E%3Ccircle%20cx%3D%271088%27%20cy%3D%27218%27%20r%3D%271.4%27%20fill%3D%27%23dfe6f2%27%20opacity%3D%270.5%27/%3E%3Ccircle%20cx%3D%271199%27%20cy%3D%27232%27%20r%3D%271.4%27%20fill%3D%27%23dfe6f2%27%20opacity%3D%270.5%27/%3E%3Ccircle%20cx%3D%27508%27%20cy%3D%2792%27%20r%3D%271%27%20fill%3D%27%23dfe6f2%27%20opacity%3D%270.3%27/%3E%3Ccircle%20cx%3D%271176%27%20cy%3D%27153%27%20r%3D%272%27%20fill%3D%27%23dfe6f2%27%20opacity%3D%270.5%27/%3E%3Ccircle%20cx%3D%27919%27%20cy%3D%27147%27%20r%3D%270.8%27%20fill%3D%27%23dfe6f2%27%20opacity%3D%270.3%27/%3E%3Ccircle%20cx%3D%271048%27%20cy%3D%27214%27%20r%3D%271%27%20fill%3D%27%23dfe6f2%27%20opacity%3D%270.5%27/%3E%3Ccircle%20cx%3D%27311%27%20cy%3D%27250%27%20r%3D%272%27%20fill%3D%27%23dfe6f2%27%20opacity%3D%270.3%27/%3E%3Ccircle%20cx%3D%271368%27%20cy%3D%2739%27%20r%3D%271.4%27%20fill%3D%27%23dfe6f2%27%20opacity%3D%270.5%27/%3E%3Ccircle%20cx%3D%271423%27%20cy%3D%27179%27%20r%3D%272%27%20fill%3D%27%23dfe6f2%27%20opacity%3D%270.8%27/%3E%3Ccircle%20cx%3D%27934%27%20cy%3D%2735%27%20r%3D%270.8%27%20fill%3D%27%23dfe6f2%27%20opacity%3D%270.5%27/%3E%3Ccircle%20cx%3D%27970%27%20cy%3D%2733%27%20r%3D%270.8%27%20fill%3D%27%23dfe6f2%27%20opacity%3D%270.8%27/%3E%3Ccircle%20cx%3D%271436%27%20cy%3D%27158%27%20r%3D%272%27%20fill%3D%27%23dfe6f2%27%20opacity%3D%270.5%27/%3E%3Ccircle%20cx%3D%27790%27%20cy%3D%27177%27%20r%3D%270.8%27%20fill%3D%27%23dfe6f2%27%20opacity%3D%270.5%27/%3E%3Ccircle%20cx%3D%27727%27%20cy%3D%2786%27%20r%3D%270.8%27%20fill%3D%27%23dfe6f2%27%20opacity%3D%270.5%27/%3E%3Ccircle%20cx%3D%27120%27%20cy%3D%27111%27%20r%3D%271.4%27%20fill%3D%27%23dfe6f2%27%20opacity%3D%270.3%27/%3E%3Ccircle%20cx%3D%27507%27%20cy%3D%27203%27%20r%3D%272%27%20fill%3D%27%23dfe6f2%27%20opacity%3D%270.5%27/%3E%3Ccircle%20cx%3D%27165%27%20cy%3D%2785%27%20r%3D%272%27%20fill%3D%27%23dfe6f2%27%20opacity%3D%270.5%27/%3E%3Ccircle%20cx%3D%271125%27%20cy%3D%27142%27%20r%3D%271%27%20fill%3D%27%23dfe6f2%27%20opacity%3D%270.5%27/%3E%3Ccircle%20cx%3D%271126%27%20cy%3D%27142%27%20r%3D%272%27%20fill%3D%27%23dfe6f2%27%20opacity%3D%270.5%27/%3E%3Ccircle%20cx%3D%271398%27%20cy%3D%27194%27%20r%3D%271%27%20fill%3D%27%23dfe6f2%27%20opacity%3D%270.3%27/%3E%3Ccircle%20cx%3D%27169%27%20cy%3D%2790%27%20r%3D%271%27%20fill%3D%27%23dfe6f2%27%20opacity%3D%270.3%27/%3E%3Ccircle%20cx%3D%271348%27%20cy%3D%27119%27%20r%3D%270.8%27%20fill%3D%27%23dfe6f2%27%20opacity%3D%270.5%27/%3E%3Ccircle%20cx%3D%271206%27%20cy%3D%2793%27%20r%3D%271.4%27%20fill%3D%27%23dfe6f2%27%20opacity%3D%270.5%27/%3E%3Ccircle%20cx%3D%278%27%20cy%3D%2774%27%20r%3D%272%27%20fill%3D%27%23dfe6f2%27%20opacity%3D%270.8%27/%3E%3Ccircle%20cx%3D%27756%27%20cy%3D%27289%27%20r%3D%271.4%27%20fill%3D%27%23dfe6f2%27%20opacity%3D%270.3%27/%3E%3Ccircle%20cx%3D%271414%27%20cy%3D%27263%27%20r%3D%270.8%27%20fill%3D%27%23dfe6f2%27%20opacity%3D%270.5%27/%3E%3Ccircle%20cx%3D%271393%27%20cy%3D%27286%27%20r%3D%272%27%20fill%3D%27%23dfe6f2%27%20opacity%3D%270.5%27/%3E%3Ccircle%20cx%3D%27817%27%20cy%3D%27201%27%20r%3D%270.8%27%20fill%3D%27%23dfe6f2%27%20opacity%3D%270.5%27/%3E%3Ccircle%20cx%3D%271299%27%20cy%3D%27205%27%20r%3D%270.8%27%20fill%3D%27%23dfe6f2%27%20opacity%3D%270.3%27/%3E%3Ccircle%20cx%3D%27137%27%20cy%3D%27106%27%20r%3D%272%27%20fill%3D%27%23dfe6f2%27%20opacity%3D%270.3%27/%3E%3Ccircle%20cx%3D%27225%27%20cy%3D%27174%27%20r%3D%270.8%27%20fill%3D%27%23dfe6f2%27%20opacity%3D%270.3%27/%3E%3Ccircle%20cx%3D%270%27%20cy%3D%27290%27%20r%3D%271%27%20fill%3D%27%23dfe6f2%27%20opacity%3D%270.8%27/%3E%3Ccircle%20cx%3D%27207%27%20cy%3D%27186%27%20r%3D%270.8%27%20fill%3D%27%23dfe6f2%27%20opacity%3D%270.3%27/%3E%3Ccircle%20cx%3D%27425%27%20cy%3D%27192%27%20r%3D%271%27%20fill%3D%27%23dfe6f2%27%20opacity%3D%270.8%27/%3E%3Ccircle%20cx%3D%27516%27%20cy%3D%27177%27%20r%3D%271.4%27%20fill%3D%27%23dfe6f2%27%20opacity%3D%270.5%27/%3E%3Ccircle%20cx%3D%27251%27%20cy%3D%2759%27%20r%3D%272%27%20fill%3D%27%23dfe6f2%27%20opacity%3D%270.5%27/%3E%3Ccircle%20cx%3D%27983%27%20cy%3D%27247%27%20r%3D%271.4%27%20fill%3D%27%23dfe6f2%27%20opacity%3D%270.3%27/%3E%3Ccircle%20cx%3D%27295%27%20cy%3D%2752%27%20r%3D%271.4%27%20fill%3D%27%23dfe6f2%27%20opacity%3D%270.8%27/%3E%3Ccircle%20cx%3D%27542%27%20cy%3D%27245%27%20r%3D%271%27%20fill%3D%27%23dfe6f2%27%20opacity%3D%270.8%27/%3E%3Ccircle%20cx%3D%2747%27%20cy%3D%27105%27%20r%3D%271.4%27%20fill%3D%27%23dfe6f2%27%20opacity%3D%270.3%27/%3E%3Ccircle%20cx%3D%271413%27%20cy%3D%27278%27%20r%3D%270.8%27%20fill%3D%27%23dfe6f2%27%20opacity%3D%270.8%27/%3E%3Ccircle%20cx%3D%27610%27%20cy%3D%2746%27%20r%3D%271.4%27%20fill%3D%27%23dfe6f2%27%20opacity%3D%270.8%27/%3E%3Ccircle%20cx%3D%27751%27%20cy%3D%2785%27%20r%3D%271.4%27%20fill%3D%27%23dfe6f2%27%20opacity%3D%270.3%27/%3E%3Ccircle%20cx%3D%271090%27%20cy%3D%27277%27%20r%3D%271.4%27%20fill%3D%27%23dfe6f2%27%20opacity%3D%270.8%27/%3E%3Ccircle%20cx%3D%27456%27%20cy%3D%2799%27%20r%3D%271%27%20fill%3D%27%23dfe6f2%27%20opacity%3D%270.5%27/%3E%3Ccircle%20cx%3D%27464%27%20cy%3D%27102%27%20r%3D%272%27%20fill%3D%27%23dfe6f2%27%20opacity%3D%270.5%27/%3E%3Ccircle%20cx%3D%2759%27%20cy%3D%2714%27%20r%3D%271.4%27%20fill%3D%27%23dfe6f2%27%20opacity%3D%270.5%27/%3E%3Ccircle%20cx%3D%27530%27%20cy%3D%2799%27%20r%3D%271.4%27%20fill%3D%27%23dfe6f2%27%20opacity%3D%270.5%27/%3E%3Ccircle%20cx%3D%27715%27%20cy%3D%27186%27%20r%3D%270.8%27%20fill%3D%27%23dfe6f2%27%20opacity%3D%270.3%27/%3E%3Ccircle%20cx%3D%27209%27%20cy%3D%27116%27%20r%3D%272%27%20fill%3D%27%23dfe6f2%27%20opacity%3D%270.3%27/%3E%3Ccircle%20cx%3D%27691%27%20cy%3D%27104%27%20r%3D%272%27%20fill%3D%27%23dfe6f2%27%20opacity%3D%270.8%27/%3E%3Ccircle%20cx%3D%271249%27%20cy%3D%270%27%20r%3D%272%27%20fill%3D%27%23dfe6f2%27%20opacity%3D%270.8%27/%3E%3Ccircle%20cx%3D%27704%27%20cy%3D%2743%27%20r%3D%270.8%27%20fill%3D%27%23dfe6f2%27%20opacity%3D%270.5%27/%3E%3Ccircle%20cx%3D%27408%27%20cy%3D%27244%27%20r%3D%271%27%20fill%3D%27%23dfe6f2%27%20opacity%3D%270.5%27/%3E%3Ccircle%20cx%3D%271302%27%20cy%3D%27170%27%20r%3D%270.8%27%20fill%3D%27%23dfe6f2%27%20opacity%3D%270.8%27/%3E%3Ccircle%20cx%3D%27810%27%20cy%3D%27237%27%20r%3D%272%27%20fill%3D%27%23dfe6f2%27%20opacity%3D%270.8%27/%3E%3Ccircle%20cx%3D%27173%27%20cy%3D%2781%27%20r%3D%271%27%20fill%3D%27%23dfe6f2%27%20opacity%3D%270.3%27/%3E%3Ccircle%20cx%3D%2756%27%20cy%3D%2777%27%20r%3D%272%27%20fill%3D%27%23dfe6f2%27%20opacity%3D%270.8%27/%3E%3Ccircle%20cx%3D%27299%27%20cy%3D%27242%27%20r%3D%271.4%27%20fill%3D%27%23dfe6f2%27%20opacity%3D%270.3%27/%3E%3Ccircle%20cx%3D%271123%27%20cy%3D%27280%27%20r%3D%271%27%20fill%3D%27%23dfe6f2%27%20opacity%3D%270.3%27/%3E%3Ccircle%20cx%3D%2729%27%20cy%3D%2752%27%20r%3D%271%27%20fill%3D%27%23dfe6f2%27%20opacity%3D%270.5%27/%3E%3Ccircle%20cx%3D%27398%27%20cy%3D%27108%27%20r%3D%270.8%27%20fill%3D%27%23dfe6f2%27%20opacity%3D%270.5%27/%3E%3Ccircle%20cx%3D%27435%27%20cy%3D%27149%27%20r%3D%271%27%20fill%3D%27%23dfe6f2%27%20opacity%3D%270.8%27/%3E%3Ccircle%20cx%3D%27667%27%20cy%3D%27132%27%20r%3D%272%27%20fill%3D%27%23dfe6f2%27%20opacity%3D%270.3%27/%3E%3Ccircle%20cx%3D%27124%27%20cy%3D%27181%27%20r%3D%272%27%20fill%3D%27%23dfe6f2%27%20opacity%3D%270.8%27/%3E%3Ccircle%20cx%3D%271194%27%20cy%3D%27264%27%20r%3D%272%27%20fill%3D%27%23dfe6f2%27%20opacity%3D%270.8%27/%3E%3Ccircle%20cx%3D%27267%27%20cy%3D%27272%27%20r%3D%271%27%20fill%3D%27%23dfe6f2%27%20opacity%3D%270.8%27/%3E%3Ccircle%20cx%3D%271045%27%20cy%3D%279%27%20r%3D%272%27%20fill%3D%27%23dfe6f2%27%20opacity%3D%270.3%27/%3E%3Ccircle%20cx%3D%271246%27%20cy%3D%272%27%20r%3D%271%27%20fill%3D%27%23dfe6f2%27%20opacity%3D%270.3%27/%3E%3Ccircle%20cx%3D%27289%27%20cy%3D%27242%27%20r%3D%270.8%27%20fill%3D%27%23dfe6f2%27%20opacity%3D%270.8%27/%3E%3Ccircle%20cx%3D%27126%27%20cy%3D%27166%27%20r%3D%272%27%20fill%3D%27%23dfe6f2%27%20opacity%3D%270.3%27/%3E%3Ccircle%20cx%3D%271147%27%20cy%3D%2729%27%20r%3D%271%27%20fill%3D%27%23dfe6f2%27%20opacity%3D%270.3%27/%3E%3Ccircle%20cx%3D%27567%27%20cy%3D%2721%27%20r%3D%270.8%27%20fill%3D%27%23dfe6f2%27%20opacity%3D%270.8%27/%3E%3Ccircle%20cx%3D%27926%27%20cy%3D%27287%27%20r%3D%270.8%27%20fill%3D%27%23dfe6f2%27%20opacity%3D%270.3%27/%3E%3Ccircle%20cx%3D%27907%27%20cy%3D%27166%27%20r%3D%271%27%20fill%3D%27%23dfe6f2%27%20opacity%3D%270.8%27/%3E%3Ccircle%20cx%3D%27567%27%20cy%3D%27231%27%20r%3D%272%27%20fill%3D%27%23dfe6f2%27%20opacity%3D%270.8%27/%3E%3Ccircle%20cx%3D%271220%27%20cy%3D%2772%27%20r%3D%2786%27%20fill%3D%27%23cfe0ff%27%20opacity%3D%27.10%27/%3E%3Ccircle%20cx%3D%271220%27%20cy%3D%2772%27%20r%3D%2748%27%20fill%3D%27%23e9eefb%27/%3E%3Cg%20fill%3D%27%23c3cde6%27%3E%3Ccircle%20cx%3D%271204%27%20cy%3D%2758%27%20r%3D%279%27/%3E%3Ccircle%20cx%3D%271236%27%20cy%3D%2784%27%20r%3D%2712%27/%3E%3Ccircle%20cx%3D%271232%27%20cy%3D%2750%27%20r%3D%275%27/%3E%3C/g%3E%3Cpath%20transform%3D%27translate%281090%2048%29%20scale%281%29%27%20fill%3D%27%2301030a%27%20d%3D%27M0%200q10-14%2022-4l4-7%204%207q12-10%2022%204q-12-4-16%206q-6-8-10%203q-4-11-10-3q-4-10-16-6z%27/%3E%3Cpath%20transform%3D%27translate%281140%2092%29%20scale%280.7%29%27%20fill%3D%27%2301030a%27%20d%3D%27M0%200q10-14%2022-4l4-7%204%207q12-10%2022%204q-12-4-16%206q-6-8-10%203q-4-11-10-3q-4-10-16-6z%27/%3E%3Cpath%20transform%3D%27translate%281330%2040%29%20scale%280.8%29%27%20fill%3D%27%2301030a%27%20d%3D%27M0%200q10-14%2022-4l4-7%204%207q12-10%2022%204q-12-4-16%206q-6-8-10%203q-4-11-10-3q-4-10-16-6z%27/%3E%3Cpath%20transform%3D%27translate%28430%2036%29%20scale%280.6%29%27%20fill%3D%27%2301030a%27%20d%3D%27M0%200q10-14%2022-4l4-7%204%207q12-10%2022%204q-12-4-16%206q-6-8-10%203q-4-11-10-3q-4-10-16-6z%27/%3E%3Cpath%20fill%3D%27%2301040b%27%20d%3D%27M40%20190V96h70V70l40-26%2040%2026v26h30V58h12V22l22-16%2022%2016v36h12v38h30V70l40-26%2040%2026v26h22v94z%27/%3E%3Ccircle%20cx%3D%27254%27%20cy%3D%2742%27%20r%3D%279%27%20fill%3D%27%23e3b35a%27/%3E%3Crect%20x%3D%2758%27%20y%3D%27108%27%20width%3D%2714%27%20height%3D%2720%27%20fill%3D%27%2314233f%27/%3E%3Crect%20x%3D%2758%27%20y%3D%27140%27%20width%3D%2714%27%20height%3D%2720%27%20fill%3D%27%2314233f%27/%3E%3Crect%20x%3D%2786%27%20y%3D%27108%27%20width%3D%2714%27%20height%3D%2720%27%20fill%3D%27%2314233f%27/%3E%3Crect%20x%3D%2786%27%20y%3D%27140%27%20width%3D%2714%27%20height%3D%2720%27%20fill%3D%27%2314233f%27/%3E%3Crect%20x%3D%27128%27%20y%3D%27108%27%20width%3D%2714%27%20height%3D%2720%27%20fill%3D%27%23e3b35a%27/%3E%3Crect%20x%3D%27128%27%20y%3D%27140%27%20width%3D%2714%27%20height%3D%2720%27%20fill%3D%27%2314233f%27/%3E%3Crect%20x%3D%27160%27%20y%3D%27108%27%20width%3D%2714%27%20height%3D%2720%27%20fill%3D%27%2314233f%27/%3E%3Crect%20x%3D%27160%27%20y%3D%27140%27%20width%3D%2714%27%20height%3D%2720%27%20fill%3D%27%2314233f%27/%3E%3Crect%20x%3D%27230%27%20y%3D%27108%27%20width%3D%2714%27%20height%3D%2720%27%20fill%3D%27%2314233f%27/%3E%3Crect%20x%3D%27230%27%20y%3D%27140%27%20width%3D%2714%27%20height%3D%2720%27%20fill%3D%27%2314233f%27/%3E%3Crect%20x%3D%27266%27%20y%3D%27108%27%20width%3D%2714%27%20height%3D%2720%27%20fill%3D%27%23e3b35a%27/%3E%3Crect%20x%3D%27266%27%20y%3D%27140%27%20width%3D%2714%27%20height%3D%2720%27%20fill%3D%27%2314233f%27/%3E%3Crect%20x%3D%27336%27%20y%3D%27108%27%20width%3D%2714%27%20height%3D%2720%27%20fill%3D%27%2314233f%27/%3E%3Crect%20x%3D%27336%27%20y%3D%27140%27%20width%3D%2714%27%20height%3D%2720%27%20fill%3D%27%2314233f%27/%3E%3Crect%20x%3D%27368%27%20y%3D%27108%27%20width%3D%2714%27%20height%3D%2720%27%20fill%3D%27%2314233f%27/%3E%3Crect%20x%3D%27368%27%20y%3D%27140%27%20width%3D%2714%27%20height%3D%2720%27%20fill%3D%27%23e3b35a%27/%3E%3Crect%20x%3D%27404%27%20y%3D%27108%27%20width%3D%2714%27%20height%3D%2720%27%20fill%3D%27%2314233f%27/%3E%3Crect%20x%3D%27404%27%20y%3D%27140%27%20width%3D%2714%27%20height%3D%2720%27%20fill%3D%27%2314233f%27/%3E%3Cg%20stroke%3D%27%2301040b%27%20fill%3D%27none%27%20stroke-linecap%3D%27round%27%3E%3Cpath%20stroke-width%3D%2714%27%20d%3D%27M1395%20200q-12-60%204-130%27/%3E%3Cpath%20stroke-width%3D%277%27%20d%3D%27M1392%20130q-30-10-48-46M1396%20100q24-14%2030-50%27/%3E%3Cpath%20stroke-width%3D%273%27%20d%3D%27M1352%2098q-18%202-34-12M1360%20106q-4-26%206-44M1416%2076q14-2%2022-14M1400%2070q-10-18-6-40%27/%3E%3C/g%3E%3Cg%20fill%3D%27%239fd8e8%27%20opacity%3D%27.06%27%3E%3Cellipse%20cx%3D%27200%27%20cy%3D%27185%27%20rx%3D%27300%27%20ry%3D%2722%27/%3E%3Cellipse%20cx%3D%27700%27%20cy%3D%27200%27%20rx%3D%27380%27%20ry%3D%2722%27/%3E%3Cellipse%20cx%3D%271220%27%20cy%3D%27182%27%20rx%3D%27320%27%20ry%3D%2722%27/%3E%3Cellipse%20cx%3D%27300%27%20cy%3D%27860%27%20rx%3D%27420%27%20ry%3D%2722%27/%3E%3Cellipse%20cx%3D%271100%27%20cy%3D%27880%27%20rx%3D%27460%27%20ry%3D%2722%27/%3E%3C/g%3E%3C/svg%3E") top center/cover no-repeat}
+header.title h1{font-size:clamp(44px,8vw,92px);line-height:1.1;letter-spacing:10px;text-shadow:0 0 12px #e3b35a,0 0 40px #e3b35a88,0 4px 0 #3a2a0c}
+header.title p{font-size:20px;text-shadow:0 0 10px #000}
+@media (min-width:820px){
+ header.title{display:block;padding:4px 0 2px}
+ header.title h1{font-size:clamp(48px,11vh,100px)}
+ header.title p{font-size:18px;line-height:1.2}
+}
+/* ---------- graveyard along the bottom ---------- */
+body{--gr:clamp(56px,11vh,130px);padding-bottom:var(--gr)}
+body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:var(--gr);z-index:-1;pointer-events:none;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20600%20120%27%20width%3D%27600%27%20height%3D%27120%27%3E%3Cpath%20fill%3D%27%230d1930%27%20d%3D%27M0%2082Q150%2046%20300%2078T600%2082V120H0z%27/%3E%3Cg%20fill%3D%27%2301030a%27%3E%3Crect%20x%3D%270%27%20y%3D%2780%27%20width%3D%27600%27%20height%3D%274%27/%3E%3Cpath%20d%3D%27M8%20120V74l3-8%203%208v46z%27/%3E%3Cpath%20d%3D%27M32%20120V74l3-8%203%208v46z%27/%3E%3Cpath%20d%3D%27M56%20120V74l3-8%203%208v46z%27/%3E%3Cpath%20d%3D%27M80%20120V74l3-8%203%208v46z%27/%3E%3Cpath%20d%3D%27M104%20120V74l3-8%203%208v46z%27/%3E%3Cpath%20d%3D%27M128%20120V74l3-8%203%208v46z%27/%3E%3Cpath%20d%3D%27M152%20120V74l3-8%203%208v46z%27/%3E%3Cpath%20d%3D%27M176%20120V74l3-8%203%208v46z%27/%3E%3Cpath%20d%3D%27M200%20120V74l3-8%203%208v46z%27/%3E%3Cpath%20d%3D%27M224%20120V74l3-8%203%208v46z%27/%3E%3Cpath%20d%3D%27M248%20120V74l3-8%203%208v46z%27/%3E%3Cpath%20d%3D%27M272%20120V74l3-8%203%208v46z%27/%3E%3Cpath%20d%3D%27M296%20120V74l3-8%203%208v46z%27/%3E%3Cpath%20d%3D%27M320%20120V74l3-8%203%208v46z%27/%3E%3Cpath%20d%3D%27M344%20120V74l3-8%203%208v46z%27/%3E%3Cpath%20d%3D%27M368%20120V74l3-8%203%208v46z%27/%3E%3Cpath%20d%3D%27M392%20120V74l3-8%203%208v46z%27/%3E%3Cpath%20d%3D%27M416%20120V74l3-8%203%208v46z%27/%3E%3Cpath%20d%3D%27M440%20120V74l3-8%203%208v46z%27/%3E%3Cpath%20d%3D%27M464%20120V74l3-8%203%208v46z%27/%3E%3Cpath%20d%3D%27M488%20120V74l3-8%203%208v46z%27/%3E%3Cpath%20d%3D%27M512%20120V74l3-8%203%208v46z%27/%3E%3Cpath%20d%3D%27M536%20120V74l3-8%203%208v46z%27/%3E%3Cpath%20d%3D%27M560%20120V74l3-8%203%208v46z%27/%3E%3Cpath%20d%3D%27M584%20120V74l3-8%203%208v46z%27/%3E%3C/g%3E%3Cpath%20fill%3D%27%231c2b49%27%20stroke%3D%27%2301030a%27%20stroke-width%3D%273%27%20d%3D%27M40%20116V75.0a19.0%2019.0%200%200%201%2038%200V116z%27/%3E%3Ctext%20x%3D%2759.0%27%20y%3D%2781.0%27%20fill%3D%27%238d9cb8%27%20font-family%3D%27serif%27%20font-size%3D%2711%27%20text-anchor%3D%27middle%27%3ERIP%3C/text%3E%3Cpath%20fill%3D%27%231c2b49%27%20stroke%3D%27%2301030a%27%20stroke-width%3D%273%27%20d%3D%27M196%20114V84.0a14.0%2014.0%200%200%201%2028%200V114z%27/%3E%3Ctext%20x%3D%27210.0%27%20y%3D%2790.0%27%20fill%3D%27%238d9cb8%27%20font-family%3D%27serif%27%20font-size%3D%2711%27%20text-anchor%3D%27middle%27%3ERIP%3C/text%3E%3Cpath%20fill%3D%27%231c2b49%27%20stroke%3D%27%2301030a%27%20stroke-width%3D%273%27%20d%3D%27M420%20116V71.0a21.0%2021.0%200%200%201%2042%200V116z%27/%3E%3Ctext%20x%3D%27441.0%27%20y%3D%2777.0%27%20fill%3D%27%238d9cb8%27%20font-family%3D%27serif%27%20font-size%3D%2711%27%20text-anchor%3D%27middle%27%3ERIP%3C/text%3E%3Cpath%20fill%3D%27%231c2b49%27%20stroke%3D%27%2301030a%27%20stroke-width%3D%273%27%20d%3D%27M500%20114V87.0a13.0%2013.0%200%200%201%2026%200V114z%27/%3E%3Ctext%20x%3D%27513.0%27%20y%3D%2793.0%27%20fill%3D%27%238d9cb8%27%20font-family%3D%27serif%27%20font-size%3D%2711%27%20text-anchor%3D%27middle%27%3ERIP%3C/text%3E%3Cpath%20stroke%3D%27%231c2b49%27%20stroke-width%3D%278%27%20d%3D%27M132%20112V62M116%2076h32M560%20112V72M548%2084h24%27/%3E%3Cg%20opacity%3D%27.85%27%3E%3Cpath%20fill%3D%27%23cfe8f2%27%20d%3D%27M300%20100V56a22%2022%200%200%201%2044%200v44l-7-7-8%208-7-8-7%208-8-8z%27/%3E%3Cg%20fill%3D%27%230c1526%27%3E%3Ccircle%20cx%3D%27315%27%20cy%3D%2754%27%20r%3D%274%27/%3E%3Ccircle%20cx%3D%27330%27%20cy%3D%2754%27%20r%3D%274%27/%3E%3Cellipse%20cx%3D%27322%27%20cy%3D%2770%27%20rx%3D%275%27%20ry%3D%277%27/%3E%3C/g%3E%3C/g%3E%3Cellipse%20cx%3D%27250%27%20cy%3D%27104%27%20rx%3D%2716.900000000000002%27%20ry%3D%2713%27%20fill%3D%27%23d9822b%27/%3E%3Cpath%20fill%3D%27%23ffe08a%27%20d%3D%27M241%20101l4-5%204%205zM251%20101l4-5%204%205zM242%20107q8%207%2016%200z%27/%3E%3Cellipse%20cx%3D%27466%27%20cy%3D%27108%27%20rx%3D%2713.0%27%20ry%3D%2710%27%20fill%3D%27%23d9822b%27/%3E%3Cpath%20fill%3D%27%23ffe08a%27%20d%3D%27M457%20105l4-5%204%205zM467%20105l4-5%204%205zM458%20111q8%207%2016%200z%27/%3E%3Cpath%20fill%3D%27%2301030a%27%20d%3D%27M0%20112q40-10%2080%200t80%200%2080%200%2080%200%2080%200%2080%200%2080%200%2040-4V120H0z%27/%3E%3C/svg%3E") bottom left/auto 100% repeat-x}
+@media (min-width:820px){
+ body{padding-bottom:calc(var(--gr) - 8px)}
+ .door{height:clamp(46px,8vh,88px)}
+ .door::after{bottom:8px}
+}
+/* ---------- welcome pop-up ---------- */
+:is(#intro,#end){width:min(720px,94vw);min-height:0;max-height:96vh;padding:0 0 22px;font-size:19px;border-radius:200px 200px 12px 12px;background:linear-gradient(#162645,#070d1a);border:3px solid var(--ac);box-shadow:0 0 0 8px #0a1222,0 0 0 10px #7a6430,0 0 70px #e3b35a55}
+:is(#intro,#end) p{margin:6px 28px}
+:is(#intro,#end) h2{font-size:clamp(38px,9vh,66px);text-transform:uppercase;letter-spacing:6px;margin:0;text-shadow:0 0 18px #e3b35a}
+:is(#intro,#end) .kicker{margin:0 0 10px;color:var(--gh);font-style:italic;letter-spacing:3px}
+.radio{width:min(380px,70%);margin:clamp(14px,4vh,32px) auto 8px;padding:10px 14px;border:2px solid #7a6430;border-radius:10px;background:#1c1a12}
+.dial{position:relative;height:26px;border-radius:4px;background:repeating-linear-gradient(90deg,var(--ac) 0 2px,transparent 2px 14px),#05080f}
+.dial i{position:absolute;top:-3px;bottom:-3px;width:4px;left:5%;background:var(--rd);box-shadow:0 0 10px var(--rd);animation:tune 4s ease-in-out infinite alternate}
+@keyframes tune{35%{left:62%}60%{left:30%}100%{left:94%}}
+.grille{height:clamp(14px,4vh,30px);margin-top:8px;background:radial-gradient(circle,#7a6430 2px,transparent 3px) 0 0/12px 10px}
+:is(#intro,#end) button{margin-top:12px;background:var(--ac);color:#1a1405;border-color:var(--ac);border-radius:40px;animation:glow 1.8s ease-in-out infinite alternate}
+@keyframes glow{to{box-shadow:0 0 26px #e3b35a}}
+@media (prefers-reduced-motion:reduce){.dial i,:is(#intro,#end) button{animation:none}}
+/* ---------- horror buttons ---------- */
+button:not(.door){background:linear-gradient(#2a0f14,#12070a);border:1px solid #7d2a2c;border-radius:3px 12px;color:#f0dcc8;letter-spacing:1px;box-shadow:inset 0 0 10px #000,0 2px 0 #000;transition:background-color .2s,box-shadow .2s,transform .1s}
+button:not(.door):hover:not(:disabled){background:#8e1b1f;border-color:#ff6b5e;color:#fff;box-shadow:0 0 16px #d0362fbb}
+button:not(.door):active:not(:disabled){transform:translateY(2px)}
+button:not(.door):disabled{opacity:.5;cursor:wait}
+.door:hover{background:#6d171b;border-color:#ff6b5e;color:#ffe3d6;box-shadow:0 0 16px #d0362fbb}
+.door.locked:hover{opacity:.6;cursor:not-allowed}
+:is(#intro,#end) button{background:linear-gradient(#a5262a,#5a0f13);border:2px solid #ff8a70;border-radius:6px 22px;color:#fff}
+:is(#intro,#end) button:hover{background:#e0453a}
+/* ---------- even spacing and flickering borders ---------- */
+input,button:not(.door){min-height:40px;margin:3px 8px 3px 0;vertical-align:middle}
+input{border:2px solid #7d2a2c;border-radius:6px;padding:6px 12px;animation:ember 2.4s steps(1,end) infinite}
+@keyframes ember{0%,11%,23%,35%,100%{border-color:#7d2a2c;box-shadow:none}5%{border-color:#ff6b5e;box-shadow:0 0 12px #d0362fcc}17%{border-color:#e3b35a;box-shadow:0 0 12px #e3b35aaa}29%{border-color:#ff6b5e;box-shadow:0 0 12px #d0362fcc}}
+header.title h1{animation:flicker 2.2s infinite}
+@keyframes flicker{0%,30%,36%,42%,70%,76%,100%{opacity:1}33%,39%,73%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){input,header.title h1{animation:none}}
+/* ---------- bigger text and buttons ---------- */
+body{font-size:20px}
+button,input{font-size:19px;padding:8px 16px}
+input,button:not(.door){min-height:46px}
+h2{font-size:30px}
+.sub,.floor span{font-size:17px}
+.node,.cell,.row,td,th,.flag{font-size:19px}
+.door{font-size:20px}
+:is(#intro,#end) p{font-size:21px}
+@media (min-width:820px){
+ body{font-size:19px;grid-template-columns:440px minmax(0,1fr)}
+ section.card .sub{font-size:16px;line-height:1.35}
+ .door{width:72px;height:clamp(48px,8vh,96px)}
+ header.title h1{font-size:clamp(46px,10vh,100px)}
+ header.card{padding:4px 12px}
+ header.card .sub{font-size:14px}
+ header.card button{font-size:16px;min-height:36px;padding:4px 12px}
+ section.card p{margin-top:6px!important}
+}
+/* ---------- easy-to-read explanation ---------- */
+details p{color:var(--tx);line-height:1.7;max-width:62ch}
+summary{cursor:pointer}
+#end p{font-size:19px;line-height:1.45}
+#end h2{padding-top:34px}
 </style>
 </head>
 <body>
+<header class="title">
+  <h1>Spirit Box</h1>
+  <p>At Dead of Night</p>
+</header>
+
 <header class="card">
   <p class="sub" style="margin:0"><span id="st">Loading records…</span> <button id="dl" type="button">Download ghosts.csv</button></p>
 </header>
 
 <section class="card">
-  <div class="sub" style="margin-bottom:6px">Spirit box menu: pick a door. Each door opens only with the flag from the room before it.</div>
+  <div class="sub" style="margin-bottom:6px">The doors only open with a flag. Take it from one room to open the next.</div>
   <div class="doors" id="doors"></div>
   <p style="margin:12px 0 0"><input id="fl" placeholder="nextroom{...}" aria-label="Flag"> <button id="go" type="button">Open door</button> <span id="msg" class="sub"></span></p>
-  <p style="margin:12px 0 0"><button id="rr" type="button">Reset room</button> <button id="ra" type="button">Reset all progress</button></p>
+  <p style="margin:12px 0 0"><button id="rr" type="button">Reset door</button> <button id="ra" type="button">Reset all progress</button></p>
 </section>
 
 <main class="card" id="room"></main>
@@ -65,6 +178,26 @@ dialog[open]{animation:pop .3s ease-out}
   <h2 id="pt"></h2>
   <p id="pd"></p>
   <form method="dialog"><button>Continue</button></form>
+</dialog>
+
+<dialog id="intro" aria-labelledby="it">
+  <div class="radio" aria-hidden="true"><div class="dial"><i></i></div><div class="grille"></div></div>
+  <h2 id="it">Spirit Box</h2>
+  <p class="kicker">At Dead of Night</p>
+  <p>The school is dark. The doors are locked.<br>Your friend is trapped somewhere upstairs, and the professor is looking for you.</p>
+  <p>You are not alone. The spirit box can hear the ghosts who still walk these halls.</p>
+  <p>Solve what each room asks of you, take its flag, and open the next door.</p>
+  <form method="dialog"><button>Enter if you dare</button></form>
+</dialog>
+
+<dialog id="end" aria-labelledby="et">
+  <h2 id="et">Dawn breaks</h2>
+  <p class="kicker">The end of the night</p>
+  <p>Marl is free. But the spirit box crackles: “Do it… no one will ever know…”</p>
+  <p>The voice was never Jimmy’s. The ghost pulls it into the box, and Maya switches it off.</p>
+  <p>Jimmy wakes up. “Marl… I’m so sorry.”</p>
+  <p>At sunrise, the box clicks on by itself…</p>
+  <form method="dialog"><button>Leave the school</button></form>
 </dialog>
 
 <script>
@@ -81,7 +214,7 @@ function makeCSV(){
     const f=1+Math.floor(r()*4),n=1+Math.floor(r()*16);
     rows.push([i,p(FN)+" "+p(LN),"M"+f+String(f===2&&n<3?3:n).padStart(2,"0"),1900+Math.floor(r()*100),1+Math.floor(r()*95)]);
   }
-  rows[417]=[417,"Hollis Crane","M215",1962,99];
+  rows[417]=[417,"Hollis Crane","M202",1962,99];
   rows[418]=[418,"Mollis Reed","M115",1931,40];
   rows[419]=[419,"Rollis Vale","M308",1977,72];
   return "id,name,room,year,fear\n"+rows.map(x=>x.join(",")).join("\n");
@@ -119,9 +252,9 @@ function sel(a){for(let i=0;i<a.length-1;i++){let m=i;for(let j=i+1;j<a.length;j
 /* ---------- the rooms ---------- */
 const FEAR=[64,12,87,31,5,49,76,23];
 const ROUTE=[
-{id:"M210",role:"Programmer",title:"Typing half a name",
- story:"The classroom door is locked. On the desk, a spirit box hisses “…ollis”. Several ghosts match. Find the loudest one (fear level 99). That ghost shows you the next room.",
- big:"records[i] is O(1) because the computer jumps straight to the index. Loading the CSV is O(N), one pass over the lines. The name search lowercases the text and checks every record with includes(), so it is O(N) times the cost of comparing the text.",
+{id:"M201",floor:2,who:"Maya",title:"The whisper",
+ story:"The M201 door has locked with a click. On the teacher’s desk the spirit box lights up and hisses “…ollis”. Several ghosts match. Find the loudest one (fear level 99). That ghost shows you the next room.",
+ big:"The ghost list is like a row of numbered lockers (an array). If you know the number, you walk straight to that locker. That takes one step, however many there are: O(1). Searching by name is different. You have to open every locker and read the name inside, so twice as many ghosts means about twice the work: O(N).",
  run(el,win){
   el.innerHTML=`<p>Array check: <input id="ix" type="number" min="0" max="${R.length-1}" value="0" style="width:90px"> <button id="gi">Get records[i]</button> <span id="io" class="sub"></span></p>
   <p>Search names: <input id="q" placeholder="part of a name"> <button id="gs">Search</button></p><div id="out"></div>`;
@@ -136,9 +269,9 @@ const ROUTE=[
    });
   };
  }},
-{id:"M215",role:"Structures",title:"Spell the door code",
- story:"Jimmy’s trap is a chain of letters that should spell KEY. A fake letter is stuck in it and one real letter is missing. Fix the chain.",
- big:"Removing by name and inserting after a node both walk from the head to find the spot, so they are O(N). Once you are standing at the node, changing the pointers is O(1). No item has to shift, which is why a linked list suits a chain that keeps changing.",
+{id:"M202",floor:2,who:"Marl",title:"The broken chain",
+ story:"A video call connects. Marl is on the floor of M405, still dizzy. “Maya, it’s me. Jimmy locked me in and I can’t get out, but I can help you. His trap is a chain that should spell KEY. There’s a fake letter in it and a real one missing.”",
+ big:"A linked list is like people holding hands in a line (each one points to the next). To add or remove someone, only the hands next to them change, and nobody else has to move: O(1). But first you have to find the spot by going along the line from the front, which takes longer when the line is longer: O(N).",
  run(el,win){
   const L=new LL(["K","X","Y"]);
   const draw=()=>{
@@ -150,9 +283,9 @@ const ROUTE=[
    if(L.arr().join("")==="KEY")win();
   };draw();
  }},
-{id:"M303",role:"Structures",title:"Balanced spells",
- story:"Jimmy sealed three doors with bracket spells. A spell only works if every bracket closes in the right order. Step through each spell with a stack, then say if it is balanced.",
- big:"Push an opening bracket, and pop when a closing one arrives: the popped bracket must match. Each push and pop is O(1), and the whole spell is read once, so checking it is O(N). A stack fits because the most recent opening bracket must close first (Last In, First Out).",
+{id:"M210",floor:2,who:"Marl",title:"Bracket spells",
+ story:"“Jimmy sealed three doors with bracket spells,” Marl says. “A spell only works if every bracket closes in the right order. Step through each one, then say if it is balanced.”",
+ big:"A stack is like a pile of plates: you can only take the top one, which is the last one you put down. Each opening bracket goes on the pile. Each closing bracket must match the one on top. Adding or taking one is a single step: O(1). You read the spell once from start to end, so the time grows with its length: O(N).",
  run(el,win){
   const sp=["([]{})","{[(])}","((()"],O="([{",P={")":"(","]":"[","}":"{"};
   const bal=s=>{const t=[];for(const c of s){if(O.includes(c))t.push(c);else if(t.pop()!==P[c])return false}return t.length===0};
@@ -171,9 +304,9 @@ const ROUTE=[
    $("#b1").onclick=()=>guess(true);$("#b0").onclick=()=>guess(false);
   };draw();
  }},
-{id:"M309",role:"Structures",title:"Pass the lantern",
- story:"The ghosts stand in a line. The lantern starts at the front and every 3rd ghost it reaches must leave. Pass the lantern along until only one ghost is left.",
- big:"Pass is a dequeue followed by an enqueue at the back, and Out is a dequeue. Each is O(1) in a real queue with head and tail pointers. A queue keeps the ghosts in a circle without moving anyone: the line is always served from the front, First In, First Out. This demo uses JavaScript’s shift(), which moves items and is fine for a few ghosts.",
+{id:"M215",floor:2,who:"Marl",title:"Pass the lantern",
+ story:"The ghosts stand in a queue and pass a lantern. Every 3rd ghost it reaches has to leave. Pass it along until only one ghost is left.",
+ big:"A queue is like a line at a shop: whoever came first is served first. Passing means the front ghost walks to the back. Going out means the front ghost leaves. In a well-built queue, nobody else has to move, so each turn is a single step: O(1). (This small demo shifts everyone up, which is fine for five ghosts.)",
  run(el,win){
   const q=["Ana","Bo","Cy","Dee","Eli"];let c=1,msg="";
   const draw=()=>{
@@ -184,9 +317,9 @@ const ROUTE=[
    $("#ot").onclick=()=>{if(c!==3)msg="Only the 3rd ghost goes out. Pass the lantern.";else{q.shift();c=1;msg=""}draw()};
   };draw();
  }},
-{id:"M312",role:"Searcher",title:"The loudest ghost",
- story:"Twelve ghosts stand in no order. Check them one by one from the start and find the highest fear level.",
- big:"To be sure of the maximum, Linear Search has to look at every item, so it is O(N) even in the best case here. It works on unsorted data, which is why it is the only choice for this line.",
+{id:"M303",floor:3,who:"Jimmy",title:"The loudest ghost",
+ story:"Third floor. Jimmy is hunting for the loudest ghost in the hallway, because it can lead him to Maya. Twelve ghosts stand in no order. Check them one by one.",
+ big:"The ghosts are in no order, so the loudest one could be anywhere. The only way to be sure is to check every single one (this is called Linear Search). Twice as many ghosts means twice as many checks: O(N).",
  run(el,win){
   const a=[34,71,18,56,89,42,67,95,23,61,77,49];let i=0,best=0;
   el.innerHTML=`<p>Check the ghosts from the start.</p><div class="cells" id="cl">${a.map(()=>`<span class="cell">?</span>`).join("")}</div>
@@ -199,9 +332,9 @@ const ROUTE=[
    else win();
   };
  }},
-{id:"M401",role:"Searcher",title:"Higher or lower",
- story:"Jimmy hid behind one door numbered 1 to 100. Guess a door and the voice answers higher or lower. Find him in 7 guesses or fewer.",
- big:"Binary Search is O(log N): every guess removes half of the doors that are left, so 100 doors need at most 7 guesses. It works because the doors are in order, so “higher” or “lower” tells you which half to throw away.",
+{id:"M309",floor:3,who:"Jimmy",title:"Higher or lower",
+ story:"Maya is hiding behind one door numbered 1 to 100, and a voice says higher or lower after each guess. Jimmy has 7 guesses to find her.",
+ big:"It is like guessing a page in a book. Open the middle, and “higher” or “lower” tells you which half to ignore. Every guess cuts the choices in half, so 100 doors never need more than 7 guesses (this is called Binary Search, O(log N)). It only works because the doors are in order.",
  run(el,win){
   const t=1+Math.floor(Math.random()*100);let g=0,lo=1,hi=100,end=false;
   el.innerHTML=`<p><input id="gn" type="number" min="1" max="100" style="width:90px"> <button id="gb">Guess</button> <button id="gm">Guess the middle for me</button> <button id="gr">New game</button></p><p id="go" class="sub">Doors left: 100. Guesses: 0/7.</p>`;
@@ -209,7 +342,7 @@ const ROUTE=[
   const guess=n=>{
    if(end||!(n>=lo&&n<=hi))return say(`Pick a door between ${lo} and ${hi}.`);
    g++;
-   if(n===t){end=true;say(`Found him behind door ${t} in ${g} guesses.`);win();return}
+   if(n===t){end=true;say(`Found Maya behind door ${t} in ${g} guesses.`);win();return}
    if(n<t)lo=n+1;else hi=n-1;
    say(`${n<t?"Higher":"Lower"}. Doors left: ${hi-lo+1}. Guesses: ${g}/7.`);
    if(g>=7){end=true;say("Out of guesses. Start a new game and always guess the middle.")}
@@ -218,9 +351,9 @@ const ROUTE=[
   $("#gm").onclick=()=>guess(Math.floor((lo+hi)/2));
   $("#gr").onclick=()=>ROUTE[5].run(el,win);
  }},
-{id:"M416",role:"Searcher",title:"Swap the neighbours",
- story:"The ghosts must line up by fear level, smallest first. You may only swap two neighbours at a time, and you have 10 swaps. Click a ghost to swap it with the one on its right.",
- big:"This is how Bubble Sort works: compare and swap neighbours, pass after pass. With N items it needs up to about N²/2 swaps, so it is O(N²). The fewest swaps possible here is 8, the number of pairs that are out of order.",
+{id:"M312",floor:3,who:"Jimmy",title:"Swap the neighbours",
+ story:"The ghosts must line up by fear level, smallest first. Only two neighbours may swap at a time, and there are 10 swaps. Click a ghost to swap it with the one on its right.",
+ big:"Here you can only swap two ghosts standing side by side, again and again, until the line is in order (this is the idea behind Bubble Sort). It is simple but slow: 10 times more ghosts can mean about 100 times more swaps: O(N²). This line needs at least 8 swaps.",
  run(el,win){
   const a0=[4,2,6,1,5,3],cap=10;let a=a0.slice(),s=0;
   const draw=()=>{
@@ -232,9 +365,9 @@ const ROUTE=[
    if(done)win();
   };draw();
  }},
-{id:"M405",role:"Tester",title:"Merge two groups",
- story:"Two groups of ghosts are already sorted. Merge them into one sorted line by always taking the smaller front ghost.",
- big:"This is the merge step of Merge Sort. Each ghost is taken once, so merging N ghosts costs O(N). Merge Sort splits the line in half about log N times and merges at every level, which gives O(N log N).",
+{id:"M401",floor:4,who:"The Ghost",title:"Merge two lines",
+ story:"Top floor. “Now the fast way,” the ghost says. “Two groups of ghosts are already sorted. Merge them into one line by always taking the smaller front ghost.”",
+ big:"Both lines are already in order, so the smallest ghost left is always at the front of one of them. Compare the two front ghosts, take the smaller, and repeat. Each ghost is moved once: O(N). Merge Sort uses this trick: it cuts a messy line into tiny pieces, then merges them back together, which is fast even for big lines: O(N log N).",
  run(el,win){
   const L=[3,9,14],Rg=[5,6,20],out=[];let msg="";
   const draw=()=>{
@@ -245,9 +378,9 @@ const ROUTE=[
    if(out.length===6)win();
   };draw();
  }},
-{id:"M416",role:"Tester",title:"Predict, then prove it",
- story:"The last ghost asks you to predict before you test. Then run both sorts on 1,000, 10,000 and 100,000 numbers and compare the times.",
- big:"When N grows 10 times, an O(N²) sort should take about 100 times longer, while an O(N log N) sort takes a little more than 10 times longer. Timings vary between computers, so report your own results and say whether they matched.",
+{id:"M416",floor:4,who:"The Ghost",title:"Predict, then prove it",
+ story:"“One last question,” says the ghost, “and this time you predict first. Then run both sorts on 1,000, 10,000 and 100,000 numbers and compare the times.”",
+ big:"Both methods sort the same numbers, but they slow down very differently. With 10 times more numbers, Selection Sort should take about 100 times longer (O(N²)). Merge Sort should take only a bit more than 10 times longer (O(N log N)). Every computer is a little different, so your times may not match exactly.",
  run(el,win){
   el.innerHTML=`<p>Selection sort is O(N²). If N grows from 10,000 to 100,000 (10 times more), about how many times slower should it get?</p>
   <p><button class="pr" data-v="10">About 10×</button> <button class="pr" data-v="100">About 100×</button> <button class="pr" data-v="1000">About 1,000×</button> <span id="pm" class="sub"></span></p><div id="tst"></div>`;
@@ -275,9 +408,9 @@ const ROUTE=[
    else $("#pm").textContent="Not quite. Square the 10× growth.";
   });
  }},
-{id:"M418",role:"Structures",title:"The backward code",
- story:"Marl’s cell code was written backward. Push the letters onto a stack in order, then pop them to read the real code.",
- big:"Push and pop are O(1), and reversing N letters means N pushes and N pops, so O(N). A stack reverses anything because the last item pushed is the first one popped (Last In, First Out).",
+{id:"M405",floor:4,who:"Marl",title:"The backward code",
+ story:"M405. Marl is in here! “Jimmy wrote my cell code backward: L, R, A, M. Push the letters onto a stack in order, then pop them to read the real code.”",
+ big:"A stack is like a pile of plates: the last one you put on is the first one you take off. So if you put the letters on one by one and then take them all off, they come out backwards. Each letter goes on once and comes off once, so a longer word takes proportionally longer: O(N).",
  run(el,win){
   const w="LRAM",tgt="MARL",st=[];let n=0,out="",msg="";
   const draw=()=>{
@@ -292,6 +425,21 @@ const ROUTE=[
   };draw();
  }}
 ];
+
+/* ---------- the ghost's lines ---------- */
+const GHOST=[
+ ["","Next door: M202. He’s not in this room, so keep following the flags."],
+ ["Remove the X, then add an E right after the K.","Good. Next door: M210."],
+ ["Every opening bracket needs its partner, and the newest one closes first. When a closing bracket arrives, the top of the stack must match it.","Next door: M215."],
+ ["Pass, pass, out, and count again from one.","Next door: M303. Jimmy is searching every floor for you. Your friend is above us."],
+ ["You can’t be sure until you’ve seen every ghost. Check all twelve.","Next door: M309."],
+ ["Always start at the middle of what’s left.","Next door: M312."],
+ ["Only neighbours can swap, so walk the smallest ghost to the left. Move the 1 to the front first, then the 2, then the 3.","Next door: M401. Your friend is on the top floor."],
+ ["","Next door: M416."],
+ ["","Next door: M405. Your friend is in there."],
+ ["A stack gives back the last thing you put in first. Push L, R, A, M, then pop four times.","Go. Get him out."]
+];
+const JIMMY={0:"I know someone saw that… I’ll find you.",3:"I know you’re in this building. I’ll find you."};
 
 /* ---------- menu, doors and flags ---------- */
 const popup=(title,text)=>{$("#pt").textContent=title;$("#pd").textContent=text;$("#pop").showModal()};
@@ -310,7 +458,7 @@ const AL="abcdefghjkmnpqrstuvwxyz23456789";
 const TOK=ROUTE.map(()=>[0,1,2].map(()=>Array.from({length:4},()=>AL[Math.floor(Math.random()*AL.length)]).join("")).join("_"));
 const flagOf=i=>"nextroom{"+TOK[i]+"}";
 function doors(){
-  $("#doors").innerHTML=ROUTE.map((r,i)=>`<button type="button" class="door${i<open?"":" locked"}${i===cur?" on":""}${i<open-1||escaped?" done":""}" data-i="${i}" aria-label="Door ${i+1}">${i+1}</button>`).join("");
+  $("#doors").innerHTML=[4,3,2].map(f=>`<div class="floor"><span>Floor ${f}</span>`+ROUTE.map((r,i)=>r.floor!==f?"":`<button type="button" class="door${i<open?"":" locked"}${i===cur?" on":""}${i<open-1||escaped?" done":""}" data-i="${i}" aria-label="Room ${r.id}">${r.id}</button>`).join("")+`</div>`).join("");
   document.querySelectorAll(".door").forEach(b=>b.onclick=()=>{
     const i=+b.dataset.i;
     if(i<open)show(i);else $("#msg").textContent="Locked. Solve the current room and enter its flag.";
@@ -318,25 +466,39 @@ function doors(){
 }
 function show(i){
   cur=i;saveCur();doors();const r=ROUTE[i];
-  $("#room").innerHTML=`<h2>${r.id}: ${r.title}</h2><div class="sub">Role: ${r.role}</div><p>${r.story}</p><div id="pz"></div><div id="fg"></div><details><summary>Why it works (Big O)</summary><p>${r.big}</p></details>`;
-  r.run($("#pz"),f=>{$("#fg").innerHTML=`<div class="flag">flag: ${esc(f||flagOf(i))}</div>`});
+  $("#room").innerHTML=`<h2><span class="plate">${r.id}</span> ${r.title}</h2><div class="sub">Floor ${r.floor} · ${r.who}</div><p>${r.story}</p>${i===0?`<p class="say jim">Jimmy: “${JIMMY[0]}”</p>`:""}<div id="pz"></div><div id="fg"></div>${GHOST[i][0]?`<p><button type="button" id="hb">Ask the ghost</button></p><p class="say" id="ht" hidden>Ghost: “${GHOST[i][0]}”</p>`:""}<details><summary>Why it works</summary><p>${r.big}</p></details>`;
+  if(GHOST[i][0])$("#hb").onclick=()=>{$("#ht").hidden=false};
+  r.run($("#pz"),f=>{$("#fg").innerHTML=`<div class="flag">flag: ${esc(f||flagOf(i))}</div><p class="say">Ghost: “${GHOST[i][1]}”</p>${i&&JIMMY[i]?`<p class="say jim">Jimmy, over the speaker: “${JIMMY[i]}”</p>`:""}`});
 }
 $("#go").onclick=()=>{
   const v=$("#fl").value.trim(),m=$("#msg");
   if(v===flagOf(open-1)){
-    if(open<ROUTE.length){open++;saveOpen();m.textContent="The door opens.";show(open-1);popup("Door unlocked!!",`Congratulations! Door ${open} is now open.`)}
-    else{escaped=true;saveEnd();doors();m.textContent="You escaped.";popup("Congratulations!!","You opened every door and escaped.")}
+    if(open<ROUTE.length){open++;saveOpen();m.textContent="The door opens.";show(open-1);popup("Door unlocked!!",`Congratulations! Room ${ROUTE[open-1].id} is now open.`)}
+    else{escaped=true;saveEnd();doors();m.textContent="You escaped.";$("#end").showModal()}
   }else m.textContent="That flag does not open any door. Check it again.";
   $("#fl").value="";
 };
 $("#fl").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();$("#go").click()}};
-$("#rr").onclick=()=>{if(R.length){$("#msg").textContent="";show(cur)}};
+// only the door being viewed: restart its puzzle and mark it unsolved
+$("#rr").onclick=()=>{
+  if(!R.length)return;
+  const id=ROUTE[cur].id;
+  if(cur<open-1||escaped){
+    if(!confirm(cur<ROUTE.length-1?`Reset door ${id}? The doors after it will lock again.`:`Reset door ${id}?`))return;
+    open=cur+1;escaped=false;saveOpen();
+    try{localStorage.removeItem(END)}catch(e){}
+  }
+  show(cur);
+  $("#msg").textContent=`Door ${id} has been reset.`;
+};
 $("#ra").onclick=()=>{
   if(!confirm("Reset all progress? Every door except the first will lock again."))return;
   try{localStorage.removeItem(KEY);localStorage.removeItem(CUR);localStorage.removeItem(END)}catch(e){}
   location.reload();
 };
 load();
+// only on a fresh start, so a refresh in the middle of the game is not interrupted
+if(open===1&&!escaped)$("#intro").showModal();
 </script>
 </body>
 </html>
