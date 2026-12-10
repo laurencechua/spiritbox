@@ -35,6 +35,14 @@ button:hover{border-color:var(--ac)}
 table{border-collapse:collapse;width:100%;margin:10px 0}
 td,th{border-bottom:1px solid var(--line);padding:6px;text-align:right;font-family:ui-monospace,Consolas,monospace;font-size:15px}
 details{margin-top:12px;color:var(--mu)}
+dialog{width:min(760px,94vw);min-height:min(460px,80vh);text-align:center;padding:48px 32px;font-size:26px;background:var(--card);color:var(--tx);border:2px solid var(--ac);border-radius:10px;box-shadow:0 0 40px #d9ad5466}
+dialog::backdrop{background:#000b}
+dialog[open]{display:flex;flex-direction:column;justify-content:center}
+dialog h2{font-size:clamp(40px,10vw,72px);line-height:1.15;color:var(--ac);margin:0 0 12px}
+dialog button{font-size:24px;padding:12px 36px}
+dialog[open]{animation:pop .3s ease-out}
+@keyframes pop{from{transform:scale(.7);opacity:0}}
+@media (prefers-reduced-motion:reduce){dialog[open]{animation:none}}
 </style>
 </head>
 <body>
@@ -50,6 +58,12 @@ details{margin-top:12px;color:var(--mu)}
 </section>
 
 <main class="card" id="room"></main>
+
+<dialog id="pop" aria-labelledby="pt">
+  <h2 id="pt"></h2>
+  <p id="pd"></p>
+  <form method="dialog"><button>Continue</button></form>
+</dialog>
 
 <script>
 const $=s=>document.querySelector(s);
@@ -278,6 +292,7 @@ const ROUTE=[
 ];
 
 /* ---------- menu, doors and flags ---------- */
+const popup=(title,text)=>{$("#pt").textContent=title;$("#pd").textContent=text;$("#pop").showModal()};
 const KEY="spiritbox.open";
 // storage can be blocked by browser settings, so the game must still run without it
 const loadOpen=()=>{try{const n=+localStorage.getItem(KEY);return Number.isInteger(n)&&n>=1&&n<=ROUTE.length?n:1}catch(e){return 1}};
@@ -304,12 +319,12 @@ function show(i){
 $("#go").onclick=()=>{
   const v=$("#fl").value.trim(),m=$("#msg");
   if(v===flagOf(open-1)){
-    if(open<ROUTE.length){open++;saveOpen();m.textContent="The door opens.";show(open-1)}
-    else m.textContent="You escaped.";
+    if(open<ROUTE.length){open++;saveOpen();m.textContent="The door opens.";show(open-1);popup("Door unlocked!!",`Congratulations! Door ${open} is now open.`)}
+    else{m.textContent="You escaped.";popup("Congratulations!!","You opened every door and escaped.")}
   }else m.textContent="That flag does not open any door. Check it again.";
   $("#fl").value="";
 };
-$("#fl").onkeydown=e=>{if(e.key==="Enter")$("#go").click()};
+$("#fl").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();$("#go").click()}};
 $("#rr").onclick=()=>{if(R.length){$("#msg").textContent="";show(cur)}};
 $("#ra").onclick=()=>{
   if(!confirm("Reset all progress? Every door except the first will lock again."))return;
