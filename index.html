@@ -277,7 +277,11 @@ const ROUTE=[
 ];
 
 /* ---------- menu, doors and flags ---------- */
-let open=1,cur=0;
+const KEY="spiritbox.open";
+// storage can be blocked by browser settings, so the game must still run without it
+const loadOpen=()=>{try{const n=+localStorage.getItem(KEY);return Number.isInteger(n)&&n>=1&&n<=ROUTE.length?n:1}catch(e){return 1}};
+const saveOpen=()=>{try{localStorage.setItem(KEY,open)}catch(e){}};
+let open=loadOpen(),cur=0;
 const AL="abcdefghjkmnpqrstuvwxyz23456789";
 const TOK=ROUTE.map(()=>[0,1,2].map(()=>Array.from({length:4},()=>AL[Math.floor(Math.random()*AL.length)]).join("")).join("_"));
 const flagOf=i=>"nextroom{"+TOK[i]+"}";
@@ -296,7 +300,7 @@ function show(i){
 $("#go").onclick=()=>{
   const v=$("#fl").value.trim(),m=$("#msg");
   if(v===flagOf(open-1)){
-    if(open<ROUTE.length){open++;m.textContent="The door opens.";show(open-1)}
+    if(open<ROUTE.length){open++;saveOpen();m.textContent="The door opens.";show(open-1)}
     else m.textContent="You escaped.";
   }else m.textContent="That flag does not open any door. Check it again.";
   $("#fl").value="";
